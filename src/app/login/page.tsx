@@ -1,0 +1,72 @@
+import React from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PublicShell } from "@/components/layout/public-shell";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { LoginForm } from "@/components/auth/login-form";
+import { SupabaseConfigAlert } from "@/components/ui/supabase-config-alert";
+import { getCurrentSession } from "@/lib/auth/session";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
+
+export const metadata = {
+  title: "Intern Login",
+};
+
+export default async function InternLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const params = await searchParams;
+  const session = await getCurrentSession();
+  const { missing } = getSupabasePublicEnv();
+  if (session?.profile?.role === "intern") redirect("/dashboard");
+  if (session?.profile?.role === "admin") redirect("/admin/dashboard");
+
+  const safeNext =
+    params.next && params.next.startsWith("/") && !params.next.startsWith("//")
+      ? params.next
+      : "/dashboard";
+
+  return (
+    <PublicShell>
+      <section className="py-16 bg-gradient-to-b from-sky-50/70 to-white">
+        <div className="techlura-container max-w-md">
+          <SupabaseConfigAlert missingVars={missing} />
+          <div className="text-center mb-8">
+            <Badge variant="sky">Intern Portal</Badge>
+            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
+              Intern Login
+            </h1>
+            <p className="mt-2 text-sm text-slate-600">
+              Sign in to view your enrolled programs, task PDFs, submissions,
+              and certificates.
+            </p>
+          </div>
+
+          <Card className="border-sky-200 shadow-sm">
+            <CardHeader>
+              <CardTitle>Sign In</CardTitle>
+              <CardDescription>
+                Use the email and password from your intern registration.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <LoginForm mode="intern" nextPath={safeNext} />
+              <div className="mt-5 pt-4 border-t border-sky-100 text-center text-xs text-slate-500">
+                TECHLURA Administrator?{" "}
+                <Link
+                  href="/admin/login"
+                  className="font-semibold text-[#0B2545] hover:underline"
+                >
+                  Sign in at Admin Login
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </PublicShell>
+  );
+}
