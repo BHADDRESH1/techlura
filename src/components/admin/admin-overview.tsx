@@ -2,6 +2,7 @@
 
 import React from "react";
 import {
+  ArrowRight,
   Award,
   CheckCircle2,
   ClipboardCheck,
@@ -19,9 +20,17 @@ import type {
   Profile,
   Submission,
 } from "@/lib/types/database";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { MetricCard } from "@/components/ui/metric-card";
+import { formatDate, formatINR } from "@/lib/utils";
 
 interface AdminOverviewProps {
   interns: Profile[];
@@ -42,129 +51,197 @@ export function AdminOverview({
   auditLogs,
   onNavigate,
 }: AdminOverviewProps) {
-  const pendingVerifications = enrollments.filter(
+  const pendingVerificationsList = enrollments.filter(
     (e) => e.status === "pending_verification"
-  ).length;
+  );
   const approvedEnrollments = enrollments.filter(
     (e) => e.status === "approved"
   ).length;
-  const pendingSubmissions = submissions.filter(
+  const pendingSubmissionsList = submissions.filter(
     (s) => s.status === "submitted" || s.status === "under_review"
-  ).length;
+  );
   const approvedSubmissions = submissions.filter(
     (s) => s.status === "approved"
   ).length;
 
-  const kpis = [
-    {
-      label: "Total Registered Interns",
-      value: interns.length,
-      icon: Users,
-      section: "interns",
-      accent: "text-[#0B2545]",
-    },
-    {
-      label: "Total Enrollment Requests",
-      value: enrollments.length,
-      icon: ClipboardCheck,
-      section: "enrollments",
-      accent: "text-sky-700",
-    },
-    {
-      label: "Pending Verifications",
-      value: pendingVerifications,
-      icon: Clock,
-      section: "enrollments",
-      accent: "text-amber-700",
-    },
-    {
-      label: "Approved Enrollments",
-      value: approvedEnrollments,
-      icon: CheckCircle2,
-      section: "enrollments",
-      accent: "text-emerald-700",
-    },
-    {
-      label: "Pending Submissions",
-      value: pendingSubmissions,
-      icon: FileCheck2,
-      section: "submissions",
-      accent: "text-amber-700",
-    },
-    {
-      label: "Approved Submissions",
-      value: approvedSubmissions,
-      icon: CheckCircle2,
-      section: "submissions",
-      accent: "text-emerald-700",
-    },
-    {
-      label: "Certificates Issued",
-      value: certificates.length,
-      icon: Award,
-      section: "certificates",
-      accent: "text-[#0B2545]",
-    },
-  ];
-
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-extrabold text-[#0B2545]">
-          Dashboard Overview
+        <h2 className="text-2xl font-extrabold tracking-tight text-[#0B2545]">
+          Executive Dashboard Overview
         </h2>
         <p className="text-sm text-slate-600">
-          Real-time snapshot of TECHLURA interns, enrollment verifications,
-          submissions, and issued certificates.
+          Real-time operational snapshot of TECHLURA interns, enrollment
+          verifications, work reviews, and certificate issuance.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <button
-              key={kpi.label}
-              type="button"
-              onClick={() => onNavigate(kpi.section)}
-              className="text-left rounded-xl border border-sky-100 bg-white p-5 shadow-xs hover:border-sky-300 hover:shadow-md transition-all cursor-pointer"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {kpi.label}
-                </p>
-                <Icon className={`h-4 w-4 ${kpi.accent}`} />
-              </div>
-              <p className={`mt-2 text-3xl font-extrabold ${kpi.accent}`}>
-                {kpi.value}
-              </p>
-            </button>
-          );
-        })}
+      {/* Primary KPI Grid */}
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          label="Registered Interns"
+          value={interns.length}
+          sublabel="Active portal profiles"
+          icon={Users}
+          tone="navy"
+          onClick={() => onNavigate("interns")}
+        />
+        <MetricCard
+          label="Pending Verifications"
+          value={pendingVerificationsList.length}
+          sublabel={`${approvedEnrollments} approved / ${enrollments.length} total`}
+          icon={Clock}
+          tone="amber"
+          onClick={() => onNavigate("enrollments")}
+        />
+        <MetricCard
+          label="Pending Submissions"
+          value={pendingSubmissionsList.length}
+          sublabel={`${approvedSubmissions} approved deliverables`}
+          icon={FileCheck2}
+          tone="blue"
+          onClick={() => onNavigate("submissions")}
+        />
+        <MetricCard
+          label="Certificates Issued"
+          value={certificates.length}
+          sublabel="QR-verifiable credentials"
+          icon={Award}
+          tone="cyan"
+          onClick={() => onNavigate("certificates")}
+        />
       </div>
 
+      {/* Action Queues Row */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Contact Enquiries */}
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-slate-100 pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ClipboardCheck className="h-4 w-4 text-amber-600" />
+                Enrollments Awaiting Verification
+              </CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onNavigate("enrollments")}
+              >
+                Open Queue
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+            <CardDescription>
+              Verify UPI payments against Google Form entries
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-5">
+            {pendingVerificationsList.length === 0 ? (
+              <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 p-4 text-sm text-emerald-900">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>All enrollment requests have been reviewed.</span>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pendingVerificationsList.slice(0, 4).map((enr) => (
+                  <div
+                    key={enr.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-bold text-[#0B2545] truncate">
+                        {enr.intern?.full_name || "Intern"}
+                      </p>
+                      <p className="text-xs text-slate-600 truncate">
+                        {enr.program?.title} &bull; {enr.duration_snapshot} &bull;{" "}
+                        {formatINR(enr.fee_snapshot)}
+                      </p>
+                    </div>
+                    <Badge variant="warning" className="shrink-0">
+                      Pending
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="border-b border-slate-100 pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <FileCheck2 className="h-4 w-4 text-[#1D4ED8]" />
+                Submissions Awaiting Review
+              </CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onNavigate("submissions")}
+              >
+                Review All
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+            <CardDescription>
+              Inspect deliverables, GitHub repositories, and LinkedIn posts
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-5">
+            {pendingSubmissionsList.length === 0 ? (
+              <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 p-4 text-sm text-emerald-900">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>No pending submissions in the review queue.</span>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pendingSubmissionsList.slice(0, 4).map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-bold text-[#0B2545] truncate">
+                        {sub.intern?.full_name || "Intern"}
+                      </p>
+                      <p className="text-xs text-slate-600 truncate">
+                        {sub.task?.program?.title || "Program"} &bull;{" "}
+                        {sub.task?.title || sub.file_name}
+                      </p>
+                    </div>
+                    <Badge variant="cyan" className="shrink-0">
+                      {sub.status.replace("_", " ")}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Enquiries & Audit Log Row */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="border-b border-slate-100 pb-4">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Mail className="h-4 w-4 text-sky-600" />
                 Recent Contact Enquiries
               </CardTitle>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => onNavigate("enquiries")}
-                className="text-xs font-semibold text-sky-700 hover:underline cursor-pointer"
               >
                 Manage All
-              </button>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
             </div>
             <CardDescription>
               Latest messages from Contact Us form
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-5">
             {enquiries.length === 0 ? (
               <p className="text-sm text-slate-500">No enquiries yet.</p>
             ) : (
@@ -172,7 +249,7 @@ export function AdminOverview({
                 {enquiries.slice(0, 5).map((enq) => (
                   <div
                     key={enq.id}
-                    className="rounded-lg border border-sky-100 bg-sky-50/30 p-3 text-sm"
+                    className="rounded-xl border border-slate-200/80 bg-[#F8FBFF] p-3.5 text-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-[#0B2545]">
@@ -190,11 +267,11 @@ export function AdminOverview({
                         {enq.status}
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       {enq.email} &bull; {enq.enquiry_type} &bull;{" "}
                       {formatDate(enq.created_at)}
                     </p>
-                    <p className="mt-1 text-xs text-slate-700 line-clamp-2">
+                    <p className="mt-1.5 text-xs text-slate-700 line-clamp-2">
                       {enq.message}
                     </p>
                   </div>
@@ -204,28 +281,28 @@ export function AdminOverview({
           </CardContent>
         </Card>
 
-        {/* Admin Audit Logs */}
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-slate-100 pb-4">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2 text-base">
                 <History className="h-4 w-4 text-sky-600" />
                 Recent Admin Audit Logs
               </CardTitle>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => onNavigate("audit_logs")}
-                className="text-xs font-semibold text-sky-700 hover:underline cursor-pointer"
               >
                 View All
-              </button>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
             </div>
             <CardDescription>
               Security trail of verifications, approvals, certificates, and
               updates
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-5">
             {auditLogs.length === 0 ? (
               <p className="text-sm text-slate-500">No audit entries yet.</p>
             ) : (
@@ -233,15 +310,17 @@ export function AdminOverview({
                 {auditLogs.slice(0, 10).map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 p-2.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/40 p-3 text-xs"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <span className="font-mono font-semibold text-[#0B2545]">
                         {log.action}
                       </span>
                       <p className="text-slate-500">
                         {log.entity_type}
-                        {log.entity_id ? ` • ${log.entity_id.slice(0, 8)}...` : ""}
+                        {log.entity_id
+                          ? ` • ${log.entity_id.slice(0, 8)}...`
+                          : ""}
                       </p>
                     </div>
                     <span className="text-slate-400 shrink-0">

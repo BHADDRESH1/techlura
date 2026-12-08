@@ -47,7 +47,7 @@ export function TechluraLogo({
           </span>
         </div>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col min-w-0">
         <span
           className={cn(
             "text-lg font-extrabold tracking-wider leading-none",
@@ -59,7 +59,7 @@ export function TechluraLogo({
         {showTagline && (
           <span
             className={cn(
-              "mt-1 text-[10px] font-medium tracking-wide",
+              "mt-1 text-[10px] font-medium tracking-wide truncate max-w-[180px] sm:max-w-none",
               isLight ? "text-sky-200" : "text-sky-700"
             )}
           >

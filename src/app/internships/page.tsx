@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, CheckCircle2, FileText } from "lucide-react";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Badge } from "@/components/ui/badge";
 import { ProgramsCatalog } from "@/components/internships/programs-catalog";
@@ -52,35 +52,50 @@ export default async function InternshipsPage({
 
   return (
     <PublicShell>
-      <section className="border-b border-sky-100 bg-gradient-to-b from-sky-50 to-white py-14 sm:py-16">
-        <div className="techlura-container">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-[#06152E] via-[#0B2545] to-[#13315C] py-14 sm:py-20 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 saas-grid-bg opacity-30"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl"
+        />
+
+        <div className="techlura-container relative z-10">
           <div className="max-w-3xl">
-            <Badge variant="sky">Techlura Learning &amp; Development</Badge>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0B2545] sm:text-5xl">
+            <Badge className="bg-cyan-400/15 text-cyan-200 border-cyan-400/30">
+              Techlura Learning &amp; Development
+            </Badge>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
               Internship Programs
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="mt-4 text-base sm:text-lg text-sky-100/85 leading-relaxed">
               Practical, project-based internships focused on real-world skills
-              and deliverables. Choose your program, select a duration, complete
-              UPI payment verification, and build with guidance.
+              and portfolio deliverables. Choose a track, select your duration,
+              complete UPI payment verification, and build with structured
+              guidelines.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-3 max-w-4xl text-xs font-medium text-slate-700">
-            <div className="flex items-center gap-2 rounded-lg border border-sky-100 bg-white px-3.5 py-2.5">
-              <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
-              <span>Project task PDFs unlocked upon verification</span>
+          <div className="mt-8 grid gap-3 sm:grid-cols-3 max-w-4xl text-xs font-medium">
+            <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs text-sky-50">
+              <FileText className="h-4 w-4 text-cyan-300 shrink-0" />
+              <span>Task PDFs &amp; Guidelines unlocked upon approval</span>
             </div>
-            <div className="flex items-center gap-2 rounded-lg border border-sky-100 bg-white px-3.5 py-2.5">
-              <ShieldCheck className="h-4 w-4 text-sky-600 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs text-sky-50">
+              <ShieldCheck className="h-4 w-4 text-cyan-300 shrink-0" />
               <span>Manual payment verification via UPI &amp; Google Form</span>
             </div>
-            <div className="flex items-center gap-2 rounded-lg border border-sky-100 bg-white px-3.5 py-2.5">
-              <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs text-sky-50">
+              <CheckCircle2 className="h-4 w-4 text-cyan-300 shrink-0" />
               <span>
                 Admin-issued,{" "}
-                <Link href="/verify" className="text-sky-700 underline">
-                  publicly verifiable certificates
+                <Link
+                  href="/verify"
+                  className="text-cyan-200 font-semibold underline underline-offset-2 hover:text-white"
+                >
+                  QR-verifiable certificates
                 </Link>
               </span>
             </div>
@@ -88,7 +103,7 @@ export default async function InternshipsPage({
         </div>
       </section>
 
-      <section className="py-14 bg-white">
+      <section className="py-12 sm:py-16 bg-[#F4F8FC]">
         <div className="techlura-container">
           <SupabaseConfigAlert missingVars={missing} />
           <ProgramsCatalog

@@ -8,7 +8,9 @@ import {
   Award,
   BookOpen,
   Building2,
+  ChevronRight,
   ClipboardCheck,
+  ExternalLink,
   FileCheck2,
   FileText,
   Globe,
@@ -39,15 +41,22 @@ import type {
 import { TechluraLogo } from "@/components/brand/techlura-logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { AdminOverview } from "@/components/admin/admin-overview";
+import { cn } from "@/lib/utils";
 
-const SectionSkeleton = () => (
-  <div className="space-y-4">
-    <div className="h-8 w-56 animate-pulse rounded-lg bg-sky-100" />
-    <div className="h-64 animate-pulse rounded-xl border border-sky-100 bg-white" />
-  </div>
+function SectionSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="h-8 w-52 animate-pulse rounded-xl bg-slate-200/80" />
+      <div className="h-64 animate-pulse rounded-2xl border border-slate-200/80 bg-white" />
+    </div>
+  );
+}
+
+const AdminOverview = dynamic(
+  () =>
+    import("@/components/admin/admin-overview").then((mod) => mod.AdminOverview),
+  { loading: SectionSkeleton }
 );
-
 const AdminInterns = dynamic(
   () =>
     import("@/components/admin/admin-interns").then((mod) => mod.AdminInterns),
@@ -121,7 +130,6 @@ const AdminSettings = dynamic(
     import("@/components/admin/admin-settings").then((mod) => mod.AdminSettings),
   { loading: SectionSkeleton }
 );
-import { cn } from "@/lib/utils";
 
 interface AdminShellProps {
   adminProfile: Profile;
@@ -140,20 +148,39 @@ interface AdminShellProps {
   publicBaseUrl: string;
 }
 
-const navItems = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "interns", label: "Intern Management", icon: Users },
-  { id: "programs", label: "Internship Programs", icon: BookOpen },
-  { id: "enrollments", label: "Enrollment & Payment Verification", icon: ClipboardCheck },
-  { id: "tasks", label: "Task PDF Management", icon: FileText },
-  { id: "guidelines", label: "Guidelines Management", icon: ScrollText },
-  { id: "submissions", label: "Submission Reviews", icon: FileCheck2 },
-  { id: "certificates", label: "Certificate Management", icon: Award },
-  { id: "assets", label: "Company Assets", icon: Building2 },
-  { id: "content", label: "Website Content Settings", icon: Globe },
-  { id: "enquiries", label: "Contact Enquiries", icon: Mail },
-  { id: "audit_logs", label: "Audit Logs", icon: History },
-  { id: "settings", label: "Portal & Payment Settings", icon: Settings },
+const navGroups = [
+  {
+    heading: "Operations",
+    items: [
+      { id: "overview", label: "Overview", icon: LayoutDashboard },
+      { id: "interns", label: "Intern Management", icon: Users },
+      {
+        id: "enrollments",
+        label: "Enrollment & Verification",
+        icon: ClipboardCheck,
+      },
+      { id: "submissions", label: "Submission Reviews", icon: FileCheck2 },
+      { id: "certificates", label: "Certificates", icon: Award },
+    ],
+  },
+  {
+    heading: "Curriculum & Catalog",
+    items: [
+      { id: "programs", label: "Internship Programs", icon: BookOpen },
+      { id: "tasks", label: "Task PDFs", icon: FileText },
+      { id: "guidelines", label: "Guidelines PDFs", icon: ScrollText },
+    ],
+  },
+  {
+    heading: "Website & System",
+    items: [
+      { id: "assets", label: "Company Assets", icon: Building2 },
+      { id: "content", label: "Website Content", icon: Globe },
+      { id: "enquiries", label: "Contact Enquiries", icon: Mail },
+      { id: "audit_logs", label: "Audit Logs", icon: History },
+      { id: "settings", label: "Portal Settings", icon: Settings },
+    ],
+  },
 ] as const;
 
 export function AdminShell({
@@ -184,6 +211,11 @@ export function AdminShell({
   ).length;
   const newEnquiries = enquiries.filter((q) => q.status === "new").length;
 
+  const activeGroup = navGroups.find((g) =>
+    g.items.some((i) => i.id === activeSection)
+  );
+  const activeItem = activeGroup?.items.find((i) => i.id === activeSection);
+
   const handleSignOut = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/admin/login");
@@ -191,119 +223,182 @@ export function AdminShell({
   };
 
   const renderSidebarLinks = (closeOnSelect = false) => (
-    <nav className="space-y-1">
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active = activeSection === item.id;
-        const badgeCount =
-          item.id === "enrollments"
-            ? pendingEnrollments
-            : item.id === "submissions"
-              ? pendingSubmissions
-              : item.id === "enquiries"
-                ? newEnquiries
-                : 0;
+    <div className="flex h-full flex-col justify-between gap-6">
+      <div className="space-y-5">
+        <div className="flex items-center justify-between px-1">
+          <TechluraLogo logoUrl={logoUrl} variant="light" />
+          <span className="rounded-full border border-cyan-400/30 bg-cyan-400/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200">
+            Admin
+          </span>
+        </div>
 
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => {
-              setActiveSection(item.id);
-              if (closeOnSelect) setMobileMenuOpen(false);
-            }}
-            className={cn(
-              "w-full flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer",
-              active
-                ? "bg-[#0B2545] text-white shadow-xs"
-                : "text-slate-700 hover:bg-sky-50 hover:text-[#0B2545]"
-            )}
-          >
-            <span className="flex items-center gap-2.5 truncate">
-              <Icon
-                className={cn(
-                  "h-4 w-4 shrink-0",
-                  active ? "text-sky-300" : "text-sky-700"
-                )}
-              />
-              <span className="truncate">{item.label}</span>
-            </span>
-            {badgeCount > 0 && (
-              <span
-                className={cn(
-                  "ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold",
-                  active
-                    ? "bg-sky-500 text-white"
-                    : "bg-amber-100 text-amber-800"
-                )}
-              >
-                {badgeCount}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </nav>
+        <nav className="space-y-5">
+          {navGroups.map((group) => (
+            <div key={group.heading} className="space-y-1">
+              <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-sky-300/60 mb-1.5">
+                {group.heading}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeSection === item.id;
+                const badgeCount =
+                  item.id === "enrollments"
+                    ? pendingEnrollments
+                    : item.id === "submissions"
+                      ? pendingSubmissions
+                      : item.id === "enquiries"
+                        ? newEnquiries
+                        : 0;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSection(item.id);
+                      if (closeOnSelect) setMobileMenuOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 cursor-pointer",
+                      active
+                        ? "bg-gradient-to-r from-[#1D4ED8] to-[#0284C7] text-white shadow-sm shadow-sky-950/30"
+                        : "text-sky-100/80 hover:bg-white/10 hover:text-white"
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      <Icon
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          active ? "text-cyan-200" : "text-sky-300/75"
+                        )}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {badgeCount > 0 && (
+                      <span
+                        className={cn(
+                          "ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                          active
+                            ? "bg-white/25 text-white"
+                            : "bg-amber-400/20 text-amber-200 border border-amber-300/30"
+                        )}
+                      >
+                        {badgeCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className="space-y-2.5 border-t border-white/10 pt-4">
+        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <p className="text-xs font-bold text-white truncate">
+            {adminProfile.full_name}
+          </p>
+          <p className="text-[11px] text-sky-200/70 truncate">
+            {adminProfile.email}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="w-full flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-sky-200/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign Out
+        </button>
+      </div>
+    </div>
   );
 
   return (
-    <div className="min-h-screen bg-sky-50/40 flex flex-col">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/95 backdrop-blur-md">
-        <div className="flex h-16 items-center justify-between px-4 lg:px-6">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#F4F8FC] flex">
+      {/* Desktop Deep Navy SaaS Sidebar */}
+      <aside className="hidden lg:block w-72 shrink-0 bg-gradient-to-b from-[#06152E] via-[#0B2545] to-[#0F2D54] p-5 text-white border-r border-[#13315C] sticky top-0 h-screen overflow-y-auto">
+        {renderSidebarLinks(false)}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 h-full w-72 max-w-[85vw] bg-gradient-to-b from-[#06152E] via-[#0B2545] to-[#0F2D54] p-5 text-white shadow-2xl overflow-y-auto">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden rounded-lg border border-sky-100 p-2 text-[#0B2545]"
-              aria-label="Toggle admin menu"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close admin menu"
+              className="absolute right-3 top-4 rounded-lg p-1.5 text-sky-200 hover:bg-white/10"
             >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
+              <X className="h-5 w-5" />
             </button>
-            <TechluraLogo logoUrl={logoUrl} />
-            <Badge variant="navy" className="hidden sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Admin Portal
-            </Badge>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden md:inline text-xs font-medium text-slate-600">
-              {adminProfile.full_name} ({adminProfile.email})
-            </span>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/">View Public Site</Link>
-            </Button>
-            <Button variant="ghost" size="sm" onClick={handleSignOut}>
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </Button>
+            {renderSidebarLinks(true)}
           </div>
         </div>
-      </header>
+      )}
 
-      <div className="flex flex-1">
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:block w-72 shrink-0 border-r border-sky-100 bg-white p-4">
-          {renderSidebarLinks(false)}
-        </aside>
+      {/* Workspace Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Sticky Top Header */}
+        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-lg">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0B2545] hover:bg-sky-50 cursor-pointer"
+                aria-label="Toggle admin menu"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
 
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 top-16 z-40 lg:hidden bg-slate-950/40">
-            <div className="h-full w-72 bg-white p-4 shadow-xl overflow-y-auto">
-              {renderSidebarLinks(true)}
+              <div className="min-w-0">
+                <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                  <span>Admin Console</span>
+                  <ChevronRight className="h-3 w-3" />
+                  <span>{activeGroup?.heading}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base sm:text-lg font-extrabold text-[#0B2545] truncate">
+                    {activeItem?.label || "Overview"}
+                  </h1>
+                  <Badge variant="navy" className="hidden md:inline-flex">
+                    <ShieldCheck className="h-3 w-3 text-cyan-300" />
+                    Admin
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">View Public Site</span>
+                  <span className="sm:hidden">Site</span>
+                </Link>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="lg:hidden"
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
             </div>
           </div>
-        )}
+        </header>
 
         {/* Main Content Area */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl animate-fade-up">
             {activeSection === "overview" && (
               <AdminOverview
                 interns={interns}

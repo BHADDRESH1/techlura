@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/utils";
 
 export function AdminEnquiries({
@@ -19,6 +20,7 @@ export function AdminEnquiries({
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [banner, setBanner] = useState<{
     type: "success" | "error";
     text: string;
@@ -52,7 +54,6 @@ export function AdminEnquiries({
   };
 
   const deleteEnquiry = async (id: string) => {
-    if (!confirm("Delete this contact enquiry?")) return;
     setBusyId(id);
     setBanner(null);
     try {
@@ -68,6 +69,7 @@ export function AdminEnquiries({
       }
     } finally {
       setBusyId(null);
+      setConfirmDeleteId(null);
     }
   };
 
@@ -161,7 +163,7 @@ export function AdminEnquiries({
                       variant="ghost"
                       disabled={busyId === enq.id}
                       aria-label="Delete enquiry"
-                      onClick={() => deleteEnquiry(enq.id)}
+                      onClick={() => setConfirmDeleteId(enq.id)}
                     >
                       <Trash2 className="h-4 w-4 text-red-600" />
                     </Button>
@@ -177,6 +179,20 @@ export function AdminEnquiries({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDeleteId(null);
+        }}
+        title="Delete Contact Enquiry"
+        description="This contact message will be permanently removed from the admin inbox."
+        confirmLabel="Delete Enquiry"
+        loading={Boolean(confirmDeleteId && busyId === confirmDeleteId)}
+        onConfirm={() => {
+          if (confirmDeleteId) void deleteEnquiry(confirmDeleteId);
+        }}
+      />
     </div>
   );
 }

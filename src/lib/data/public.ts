@@ -20,6 +20,8 @@ export const DEFAULT_PROGRAM_THUMBNAILS: Record<string, string> = {
   "full-stack-development": "/programs/full-stack-development.jpg",
   "python-development": "/programs/python-development.jpg",
   "ai-machine-learning": "/programs/ai-machine-learning.jpg",
+  "artificial-intelligence-machine-learning": "/programs/ai-machine-learning.jpg",
+  "generative-ai-internship-program": "/programs/ai-machine-learning.jpg",
   "ui-ux-design": "/programs/ui-ux-design.jpg",
   "data-science": "/programs/data-science.jpg",
 };

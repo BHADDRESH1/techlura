@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,6 +10,7 @@ import {
   Eye,
   FileCheck2,
   Loader2,
+  Search,
   Upload,
 } from "lucide-react";
 import type { Certificate, Enrollment, Submission } from "@/lib/types/database";
@@ -65,6 +66,7 @@ export function AdminCertificates({
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [certQuery, setCertQuery] = useState("");
   const [previewModal, setPreviewModal] = useState<{
     title: string;
     pdfUrl: string;
@@ -83,6 +85,17 @@ export function AdminCertificates({
   }, [previewModal]);
 
   const issuedEnrollmentIds = new Set(certificates.map((c) => c.enrollment_id));
+
+  const filteredCertificates = useMemo(() => {
+    const q = certQuery.trim().toLowerCase();
+    if (!q) return certificates;
+    return certificates.filter(
+      (c) =>
+        c.certificate_number.toLowerCase().includes(q) ||
+        c.intern_name_snapshot.toLowerCase().includes(q) ||
+        c.program_title_snapshot.toLowerCase().includes(q)
+    );
+  }, [certificates, certQuery]);
 
   // Eligible enrollments: enrollment approved AND submission approved AND not yet issued
   const eligibleEnrollments = enrollments.filter((enr) => {
@@ -571,21 +584,34 @@ export function AdminCertificates({
 
       {/* Issued Certificates History */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <CardTitle className="text-base">
             Issued Certificates ({certificates.length})
           </CardTitle>
+          {certificates.length > 0 && (
+            <div className="relative sm:w-72">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+              <Input
+                value={certQuery}
+                onChange={(e) => setCertQuery(e.target.value)}
+                placeholder="Search ID, intern, program..."
+                className="pl-10"
+              />
+            </div>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
-          {certificates.length === 0 ? (
+          {filteredCertificates.length === 0 ? (
             <p className="text-sm text-slate-500">
-              No certificates have been issued yet.
+              {certificates.length === 0
+                ? "No certificates have been issued yet."
+                : "No issued certificates match your search."}
             </p>
           ) : (
-            certificates.map((cert) => (
+            filteredCertificates.map((cert) => (
               <div
                 key={cert.id}
-                className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-sky-100 p-4 text-sm"
+                className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#F8FBFF]/60 p-4 text-sm"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">

@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PublicShell } from "@/components/layout/public-shell";
+import { AuthShell } from "@/components/layout/auth-shell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LoginForm } from "@/components/auth/login-form";
@@ -53,61 +53,63 @@ export default async function InternLoginPage({
       : "/dashboard";
 
   return (
-    <PublicShell>
-      <section className="py-16 bg-gradient-to-b from-sky-50/70 to-white">
-        <div className="techlura-container max-w-md">
-          <SupabaseConfigAlert missingVars={missing} />
-          <div className="text-center mb-8">
-            <Badge variant="sky">Intern Portal</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
-              Intern Login
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Sign in to view your enrolled programs, task PDFs, submissions,
-              and certificates.
-            </p>
-          </div>
-
-          <Card className="border-sky-200 shadow-sm">
-            <CardHeader>
-              <CardTitle>Sign In</CardTitle>
-              <CardDescription>
-                Use the email and password from your intern registration.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {params.reset === "success" && (
-                <Alert variant="success">
-                  <AlertTitle>Password Updated</AlertTitle>
-                  <AlertDescription>
-                    Your password has been reset successfully. Sign in with your
-                    new password below.
-                  </AlertDescription>
-                </Alert>
-              )}
-              {params.verified === "1" && (
-                <Alert variant="success">
-                  <AlertTitle>Email Verified</AlertTitle>
-                  <AlertDescription>
-                    Your email is confirmed. Sign in below to open your Intern
-                    Dashboard.
-                  </AlertDescription>
-                </Alert>
-              )}
-              <LoginForm mode="intern" nextPath={safeNext} />
-              <div className="mt-5 pt-4 border-t border-sky-100 text-center text-xs text-slate-500">
-                TECHLURA Administrator?{" "}
-                <Link
-                  href="/admin/login"
-                  className="font-semibold text-[#0B2545] hover:underline"
-                >
-                  Sign in at Admin Login
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
+    <AuthShell
+      mode="intern"
+      badgeText="Intern Portal"
+      headline="Continue your practical internship journey."
+      subheadline="Access your unlocked project Task PDFs, official Guidelines, work submission tracker, and verified completion certificates."
+    >
+      <div className="space-y-5">
+        <SupabaseConfigAlert missingVars={missing} />
+        <div className="space-y-2 text-center lg:text-left">
+          <Badge variant="cyan">Student Intern Access</Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2545]">
+            Sign in to Intern Portal
+          </h1>
+          <p className="text-sm text-slate-600">
+            Enter your registered email and password below.
+          </p>
         </div>
-      </section>
-    </PublicShell>
+
+        <Card className="border-slate-200/90">
+          <CardHeader className="pb-4">
+            <CardTitle>Account Credentials</CardTitle>
+            <CardDescription>
+              Use the credentials created during your TECHLURA registration.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {params.reset === "success" && (
+              <Alert variant="success">
+                <AlertTitle>Password Updated</AlertTitle>
+                <AlertDescription>
+                  Your password has been reset successfully. Sign in with your
+                  new password below.
+                </AlertDescription>
+              </Alert>
+            )}
+            {params.verified === "1" && (
+              <Alert variant="success">
+                <AlertTitle>Email Verified</AlertTitle>
+                <AlertDescription>
+                  Your email is confirmed. Sign in below to open your Intern
+                  Dashboard.
+                </AlertDescription>
+              </Alert>
+            )}
+            <LoginForm mode="intern" nextPath={safeNext} />
+            <div className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+              TECHLURA Administrator?{" "}
+              <Link
+                href="/admin/login"
+                className="font-semibold text-[#0B2545] hover:underline"
+              >
+                Sign in at Admin Login
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </AuthShell>
   );
 }

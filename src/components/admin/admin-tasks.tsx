@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatDate } from "@/lib/utils";
 
 export function AdminTasks({
@@ -43,6 +44,7 @@ export function AdminTasks({
   const [fileInputKey, setFileInputKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
@@ -121,7 +123,6 @@ export function AdminTasks({
 
   const handleDeleteTask = async () => {
     if (selectedTaskId === "new") return;
-    if (!confirm("Delete this task?")) return;
     setDeleting(true);
     setFeedback(null);
     try {
@@ -144,6 +145,7 @@ export function AdminTasks({
       setFeedback({ type: "error", text: "Network error." });
     } finally {
       setDeleting(false);
+      setConfirmDeleteOpen(false);
     }
   };
 
@@ -323,7 +325,7 @@ export function AdminTasks({
                     type="button"
                     variant="destructive"
                     disabled={deleting}
-                    onClick={handleDeleteTask}
+                    onClick={() => setConfirmDeleteOpen(true)}
                   >
                     <Trash2 className="h-4 w-4" />
                     Delete Task
@@ -334,6 +336,16 @@ export function AdminTasks({
           </CardContent>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title="Delete Task"
+        description="Are you sure you want to delete this task and remove it from intern access? Existing intern submissions remain preserved unless cascade-removed."
+        confirmLabel="Delete Task"
+        loading={deleting}
+        onConfirm={handleDeleteTask}
+      />
     </div>
   );
 }

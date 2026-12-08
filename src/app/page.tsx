@@ -43,20 +43,24 @@ export default async function HomePage() {
   return (
     <PublicShell>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-sky-100 bg-gradient-to-b from-sky-50/90 via-white to-white">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-[#F4F8FC] via-white to-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(14,165,233,0.14),_transparent_70%)]"
+          className="pointer-events-none absolute inset-0 saas-grid-bg opacity-55"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(14,165,233,0.16),_transparent_70%)]"
         />
         <div className="techlura-container relative py-16 sm:py-22 lg:py-26">
           <div className="mx-auto max-w-4xl text-center">
             <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-2">
-              <Badge variant="default" className="px-3 py-1 text-xs">
-                <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
+              <Badge variant="default" className="px-3 py-1 text-xs shadow-2xs">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
                 {COMPANY_INFO.registration}
               </Badge>
-              <Badge variant="outline" className="px-3 py-1 text-xs">
-                <MapPin className="h-3.5 w-3.5 text-sky-600" />
+              <Badge variant="cyan" className="px-3 py-1 text-xs shadow-2xs">
+                <MapPin className="h-3.5 w-3.5 text-cyan-700" />
                 {COMPANY_INFO.headquarters}
               </Badge>
             </div>
@@ -64,7 +68,7 @@ export default async function HomePage() {
             <h1 className="text-4xl font-extrabold tracking-tight text-[#0B2545] sm:text-5xl lg:text-6xl">
               {COMPANY_INFO.name}
             </h1>
-            <p className="mt-4 text-lg font-bold tracking-wide text-sky-700 sm:text-xl">
+            <p className="mt-4 text-lg font-bold tracking-wide text-[#1D4ED8] sm:text-xl">
               {COMPANY_INFO.tagline}
             </p>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-600 sm:text-xl leading-relaxed">
@@ -92,7 +96,7 @@ export default async function HomePage() {
             </div>
 
             {/* Key Confirmed Facts Bar */}
-            <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4 rounded-2xl border border-sky-100 bg-white p-5 shadow-xs text-left">
+            <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4 rounded-2xl border border-slate-200/90 bg-white/95 p-5 sm:p-6 shadow-[0_8px_30px_-14px_rgba(11,37,69,0.12)] backdrop-blur-xs text-left">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
                   Industry

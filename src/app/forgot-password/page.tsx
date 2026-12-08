@@ -1,6 +1,6 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { PublicShell } from "@/components/layout/public-shell";
+import { AuthShell } from "@/components/layout/auth-shell";
 import {
   Card,
   CardContent,
@@ -25,34 +25,37 @@ export default async function ForgotPasswordPage() {
   if (session?.profile?.role === "admin") redirect("/admin/dashboard");
 
   return (
-    <PublicShell>
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-sky-50/70 to-white">
-        <div className="techlura-container max-w-md">
-          <SupabaseConfigAlert missingVars={missing} />
-          <div className="text-center mb-8">
-            <Badge variant="sky">Intern Portal</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
-              Forgot Password
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Enter your registered intern email address to receive a secure
-              password reset link.
-            </p>
-          </div>
-
-          <Card className="border-sky-200 shadow-sm">
-            <CardHeader>
-              <CardTitle>Password Recovery</CardTitle>
-              <CardDescription>
-                We&apos;ll email you a secure link to choose a new password.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ForgotPasswordForm />
-            </CardContent>
-          </Card>
+    <AuthShell
+      mode="intern"
+      badgeText="Account Recovery"
+      headline="Recover access to your intern workspace."
+      subheadline="We send a secure one-time recovery link straight to your registered TECHLURA student email."
+    >
+      <div className="space-y-5">
+        <SupabaseConfigAlert missingVars={missing} />
+        <div className="space-y-2 text-center lg:text-left">
+          <Badge variant="cyan">Intern Portal</Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2545]">
+            Forgot Password
+          </h1>
+          <p className="text-sm text-slate-600">
+            Enter your registered intern email address to receive a password
+            reset link.
+          </p>
         </div>
-      </section>
-    </PublicShell>
+
+        <Card className="border-slate-200/90">
+          <CardHeader className="pb-4">
+            <CardTitle>Password Recovery</CardTitle>
+            <CardDescription>
+              Check your inbox and spam folder after requesting a reset link.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ForgotPasswordForm />
+          </CardContent>
+        </Card>
+      </div>
+    </AuthShell>
   );
 }

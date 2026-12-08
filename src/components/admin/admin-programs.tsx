@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatINR } from "@/lib/utils";
 
 interface DurationDraft {
@@ -50,6 +51,8 @@ export function AdminPrograms({
   const router = useRouter();
   const [editing, setEditing] = useState<InternshipProgram | null>(null);
   const [creating, setCreating] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingProgram, setDeletingProgram] = useState(false);
 
   const [title, setTitle] = useState("");
   const [domain, setDomain] = useState("");
@@ -73,6 +76,8 @@ export function AdminPrograms({
     "full-stack-development": "/programs/full-stack-development.jpg",
     "python-development": "/programs/python-development.jpg",
     "ai-machine-learning": "/programs/ai-machine-learning.jpg",
+    "artificial-intelligence-machine-learning": "/programs/ai-machine-learning.jpg",
+    "generative-ai-internship-program": "/programs/ai-machine-learning.jpg",
     "ui-ux-design": "/programs/ui-ux-design.jpg",
     "data-science": "/programs/data-science.jpg",
   };
@@ -248,20 +253,25 @@ export function AdminPrograms({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this internship program?")) return;
+    setDeletingProgram(true);
     setFeedback(null);
-    const res = await fetch(`/api/admin/programs?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setFeedback({
-        type: "error",
-        text: data.error || "Unable to delete program.",
+    try {
+      const res = await fetch(`/api/admin/programs?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
       });
-    } else {
-      setFeedback({ type: "success", text: "Program deleted." });
-      router.refresh();
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          text: data.error || "Unable to delete program.",
+        });
+      } else {
+        setFeedback({ type: "success", text: "Program deleted." });
+        router.refresh();
+      }
+    } finally {
+      setDeletingProgram(false);
+      setConfirmDeleteId(null);
     }
   };
 
@@ -360,7 +370,7 @@ export function AdminPrograms({
                   <Button
                     size="sm"
                     variant="destructive"
-                    onClick={() => handleDelete(prog.id)}
+                    onClick={() => setConfirmDeleteId(prog.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete
@@ -603,6 +613,20 @@ export function AdminPrograms({
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDeleteId(null);
+        }}
+        title="Delete Internship Program"
+        description="Are you sure you want to delete this internship program? Programs with active enrollments cannot be removed safely."
+        confirmLabel="Delete Program"
+        loading={deletingProgram}
+        onConfirm={() => {
+          if (confirmDeleteId) void handleDelete(confirmDeleteId);
+        }}
+      />
     </div>
   );
 }

@@ -12,6 +12,8 @@ import {
   Loader2,
   ArrowRight,
   Code2,
+  GitBranch,
+  Share2,
 } from "lucide-react";
 import type {
   Enrollment,
@@ -37,6 +39,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
 const UpiPaymentPanel = dynamic(
   () =>
     import("@/components/internships/upi-payment-panel").then(
@@ -44,7 +47,7 @@ const UpiPaymentPanel = dynamic(
     ),
   {
     loading: () => (
-      <div className="h-64 animate-pulse rounded-xl border border-sky-100 bg-sky-50" />
+      <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-sky-50/50" />
     ),
   }
 );
@@ -196,39 +199,45 @@ export function ProgramsCatalog({
             return (
               <Card
                 key={program.id}
-                className={`flex flex-col justify-between overflow-hidden transition-all ${
+                className={`group flex flex-col justify-between overflow-hidden transition-all duration-200 ${
                   isPreselected
-                    ? "ring-2 ring-sky-500 border-sky-400 shadow-md"
-                    : "hover:border-sky-300 hover:shadow-md"
+                    ? "ring-2 ring-sky-500 border-sky-400 shadow-lg shadow-sky-900/10"
+                    : "hover:-translate-y-1 hover:border-sky-300/90 hover:shadow-xl hover:shadow-sky-950/10"
                 }`}
               >
                 <div>
                   {/* Program Image */}
-                  <div className="relative aspect-video w-full bg-gradient-to-br from-[#0B2545] via-[#13315C] to-sky-700 overflow-hidden">
+                  <div className="relative aspect-video w-full bg-gradient-to-br from-[#06152E] via-[#0B2545] to-sky-700 overflow-hidden">
                     {thumb && !failedImages[program.id] ? (
-                      <Image
-                        src={thumb}
-                        alt={program.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover"
-                        onError={() =>
-                          setFailedImages((prev) => ({
-                            ...prev,
-                            [program.id]: true,
-                          }))
-                        }
-                      />
+                      <>
+                        <Image
+                          src={thumb}
+                          alt={program.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          onError={() =>
+                            setFailedImages((prev) => ({
+                              ...prev,
+                              [program.id]: true,
+                            }))
+                          }
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06152E]/55 via-transparent to-transparent"
+                        />
+                      </>
                     ) : (
                       <div className="flex h-full w-full flex-col justify-between p-5 text-white">
                         <div className="flex items-center justify-between">
                           <Badge className="bg-white/15 text-sky-100 border-white/20">
                             {program.domain}
                           </Badge>
-                          <Code2 className="h-5 w-5 text-sky-300" />
+                          <Code2 className="h-5 w-5 text-cyan-300" />
                         </div>
                         <div>
-                          <p className="text-[11px] uppercase tracking-widest text-sky-200 font-semibold">
+                          <p className="text-[11px] uppercase tracking-widest text-cyan-200 font-semibold">
                             TECHLURA Internship
                           </p>
                           <p className="text-lg font-bold leading-tight mt-0.5">
@@ -237,34 +246,41 @@ export function ProgramsCatalog({
                         </div>
                       </div>
                     )}
-                  </div>
 
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="default">{program.domain}</Badge>
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full bg-[#06152E]/85 backdrop-blur-xs border border-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-200">
+                        {program.domain}
+                      </span>
                       {activeDur && (
-                        <span className="text-base font-extrabold text-[#0B2545]">
+                        <span className="inline-flex items-center rounded-full bg-white/95 px-3 py-0.5 text-xs font-extrabold text-[#0B2545] shadow-xs tabular-nums">
                           {formatINR(activeDur.fee)}
                         </span>
                       )}
                     </div>
-                    <CardTitle className="pt-2 text-xl">
-                      {program.title}
-                    </CardTitle>
-                    <CardDescription>{program.description}</CardDescription>
+                  </div>
+
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="text-xl leading-snug">
+                        {program.title}
+                      </CardTitle>
+                    </div>
+                    <CardDescription className="line-clamp-3">
+                      {program.description}
+                    </CardDescription>
                   </CardHeader>
 
                   <CardContent className="space-y-4">
                     {/* Skills */}
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
                         Skills Covered
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {program.skills.map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-[#0B2545] border border-sky-100"
+                            className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-[#0B2545] border border-slate-200/80"
                           >
                             {skill}
                           </span>
@@ -272,13 +288,30 @@ export function ProgramsCatalog({
                       </div>
                     </div>
 
-                    {/* Duration Options */}
+                    {(program.github_required || program.linkedin_required) && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {program.github_required && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2545]">
+                            <GitBranch className="h-3 w-3 text-[#1D4ED8]" />
+                            GitHub Repo
+                          </span>
+                        )}
+                        {program.linkedin_required && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 border border-cyan-200/70 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-900">
+                            <Share2 className="h-3 w-3 text-cyan-700" />
+                            LinkedIn Share
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Compact Segmented Duration Selector */}
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5 text-sky-600" />
                         Select Duration &amp; Fee
                       </p>
-                      <div className="grid grid-cols-1 gap-2">
+                      <div className="grid grid-cols-3 gap-2">
                         {(program.durations || []).map((dur) => {
                           const selected = activeDur?.id === dur.id;
                           return (
@@ -291,14 +324,20 @@ export function ProgramsCatalog({
                                   [program.id]: dur.id,
                                 }))
                               }
-                              className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm transition-all cursor-pointer ${
+                              className={`min-w-0 flex flex-col items-center justify-center rounded-xl border px-1.5 py-2.5 text-center transition-all cursor-pointer ${
                                 selected
-                                  ? "border-sky-600 bg-sky-50 text-[#0B2545] font-semibold ring-1 ring-sky-500"
-                                  : "border-slate-200 bg-white text-slate-700 hover:border-sky-300"
+                                  ? "border-[#1D4ED8] bg-sky-50/90 text-[#0B2545] ring-1 ring-[#1D4ED8]/40 shadow-2xs"
+                                  : "border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-slate-50"
                               }`}
                             >
-                              <span>{dur.duration_label}</span>
-                              <span className="font-bold text-sky-700">
+                              <span className="text-xs font-semibold leading-tight">
+                                {dur.duration_label}
+                              </span>
+                              <span
+                                className={`mt-0.5 text-xs font-extrabold tabular-nums ${
+                                  selected ? "text-[#1D4ED8]" : "text-slate-600"
+                                }`}
+                              >
                                 {formatINR(dur.fee)}
                               </span>
                             </button>
@@ -309,12 +348,12 @@ export function ProgramsCatalog({
                   </CardContent>
                 </div>
 
-                <CardFooter className="pt-2 border-t border-sky-50 flex flex-col gap-2">
+                <CardFooter className="pt-4 border-t border-slate-100 bg-slate-50/40 flex flex-col gap-2">
                   {activeEnrollment ? (
                     <Button asChild variant="secondary" className="w-full">
                       <Link href="/dashboard">
                         {activeEnrollment.status === "approved"
-                          ? "Enrolled (Approved) – Open Dashboard"
+                          ? "Enrolled (Approved) – Open Workspace"
                           : "Enrollment Pending – View UPI Status"}
                         <ArrowRight className="h-4 w-4" />
                       </Link>
@@ -339,7 +378,8 @@ export function ProgramsCatalog({
                         </>
                       ) : (
                         <>
-                          Login to Enroll ({activeDur ? formatINR(activeDur.fee) : ""})
+                          Login to Enroll (
+                          {activeDur ? formatINR(activeDur.fee) : ""})
                           <ArrowRight className="h-4 w-4" />
                         </>
                       )}
@@ -350,7 +390,7 @@ export function ProgramsCatalog({
                       New student?{" "}
                       <Link
                         href="/register"
-                        className="text-sky-700 font-semibold hover:underline"
+                        className="text-[#1D4ED8] font-semibold hover:underline"
                       >
                         Register as Intern
                       </Link>
@@ -394,15 +434,15 @@ export function ProgramsCatalog({
                 upiInstructions={upiInstructions}
                 googleFormUrl={googleFormUrl}
               />
-              <div className="flex justify-end gap-3">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                 <Button
                   variant="outline"
                   onClick={() => setCreatedEnrollment(null)}
                 >
                   Close
                 </Button>
-                <Button asChild>
-                  <Link href="/dashboard">Go to Intern Dashboard</Link>
+                <Button asChild variant="primary">
+                  <Link href="/dashboard">Go to Intern Workspace</Link>
                 </Button>
               </div>
             </div>

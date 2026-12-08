@@ -112,58 +112,29 @@ export function AdminInterns({
           </p>
         </Card>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-sky-100 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-sky-50/70 text-xs uppercase tracking-wider text-[#0B2545] border-b border-sky-100">
-              <tr>
-                <th className="px-4 py-3">Intern</th>
-                <th className="px-4 py-3">College / Academic</th>
-                <th className="px-4 py-3">Enrollments</th>
-                <th className="px-4 py-3">Certificates</th>
-                <th className="px-4 py-3">Joined</th>
-                <th className="px-4 py-3 text-right">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((intern) => {
-                const enrCount = enrollments.filter(
-                  (e) => e.intern_id === intern.id
-                ).length;
-                const certCount = certificates.filter(
-                  (c) => c.intern_id === intern.id
-                ).length;
+        <>
+          {/* Mobile / Small Tablet Card List */}
+          <div className="space-y-3 md:hidden">
+            {filtered.map((intern) => {
+              const enrCount = enrollments.filter(
+                (e) => e.intern_id === intern.id
+              ).length;
+              const certCount = certificates.filter(
+                (c) => c.intern_id === intern.id
+              ).length;
 
-                return (
-                  <tr key={intern.id} className="hover:bg-sky-50/30">
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-[#0B2545]">
-                        {intern.full_name}
-                      </p>
-                      <p className="text-xs text-slate-500">{intern.email}</p>
-                      {intern.phone && (
-                        <p className="text-xs text-slate-500">{intern.phone}</p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="text-slate-700">{intern.college || "—"}</p>
-                      <p className="text-xs text-slate-500">
-                        {[intern.degree, intern.department, intern.academic_year]
-                          .filter(Boolean)
-                          .join(" • ") || "—"}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant="default">{enrCount}</Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge variant={certCount > 0 ? "success" : "outline"}>
-                        {certCount}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
-                      {formatDate(intern.created_at)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
+              return (
+                <Card key={intern.id}>
+                  <CardContent className="p-4 space-y-3 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#0B2545] truncate">
+                          {intern.full_name}
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">
+                          {intern.email}
+                        </p>
+                      </div>
                       <Button
                         size="sm"
                         variant="outline"
@@ -171,13 +142,98 @@ export function AdminInterns({
                       >
                         Inspect
                       </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      {intern.college || "—"}
+                      {intern.department ? ` • ${intern.department}` : ""}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="default">
+                          {enrCount} Enrollments
+                        </Badge>
+                        <Badge variant={certCount > 0 ? "success" : "outline"}>
+                          {certCount} Certs
+                        </Badge>
+                      </div>
+                      <span className="text-slate-400">
+                        Joined {formatDate(intern.created_at)}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50/90 text-xs uppercase tracking-wider text-[#0B2545] border-b border-slate-200/80">
+                <tr>
+                  <th className="px-4 py-3.5">Intern</th>
+                  <th className="px-4 py-3.5">College / Academic</th>
+                  <th className="px-4 py-3.5">Enrollments</th>
+                  <th className="px-4 py-3.5">Certificates</th>
+                  <th className="px-4 py-3.5">Joined</th>
+                  <th className="px-4 py-3.5 text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtered.map((intern) => {
+                  const enrCount = enrollments.filter(
+                    (e) => e.intern_id === intern.id
+                  ).length;
+                  const certCount = certificates.filter(
+                    (c) => c.intern_id === intern.id
+                  ).length;
+
+                  return (
+                    <tr key={intern.id} className="hover:bg-sky-50/40 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-[#0B2545]">
+                          {intern.full_name}
+                        </p>
+                        <p className="text-xs text-slate-500">{intern.email}</p>
+                        {intern.phone && (
+                          <p className="text-xs text-slate-500">{intern.phone}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <p className="text-slate-700">{intern.college || "—"}</p>
+                        <p className="text-xs text-slate-500">
+                          {[intern.degree, intern.department, intern.academic_year]
+                            .filter(Boolean)
+                            .join(" • ") || "—"}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant="default">{enrCount}</Badge>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant={certCount > 0 ? "success" : "outline"}>
+                          {certCount}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3.5 text-xs text-slate-500">
+                        {formatDate(intern.created_at)}
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedIntern(intern)}
+                        >
+                          Inspect
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <Dialog

@@ -42,8 +42,8 @@ export function RichTextEditor({
   };
 
   return (
-    <div className="rounded-xl border border-sky-200 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-sky-500/30">
-      <div className="flex flex-wrap items-center gap-1 border-b border-sky-100 bg-sky-50/70 px-2.5 py-2">
+    <div className="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs focus-within:ring-3 focus-within:ring-sky-500/20 focus-within:border-sky-500 transition-all">
+      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200/80 bg-slate-50/90 px-2.5 py-2">
         <Button
           type="button"
           size="sm"

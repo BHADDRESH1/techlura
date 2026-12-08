@@ -48,43 +48,73 @@ export function AdminAuditLogs({ auditLogs }: { auditLogs: AdminAuditLog[] }) {
           <p className="font-semibold text-[#0B2545]">No audit logs found</p>
         </Card>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-sky-100 bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-sky-50/70 text-xs uppercase tracking-wider text-[#0B2545] border-b border-sky-100">
-              <tr>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">Entity</th>
-                <th className="px-4 py-3">Details</th>
-                <th className="px-4 py-3 text-right">Timestamp</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((log) => (
-                <tr key={log.id} className="hover:bg-sky-50/30 align-top">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#0B2545]">
+        <>
+          {/* Mobile / Small Tablet Card List */}
+          <div className="space-y-3 md:hidden">
+            {filtered.map((log) => (
+              <Card key={log.id} className="p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-[#0B2545]">
                     {log.action}
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <Badge variant="default">{log.entity_type}</Badge>
-                    {log.entity_id && (
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
-                        {log.entity_id}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-slate-600 max-w-md break-words">
-                    {Object.keys(log.details || {}).length > 0
-                      ? JSON.stringify(log.details)
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500 text-right whitespace-nowrap">
-                    {formatDate(log.created_at)}
-                  </td>
+                  </span>
+                  <Badge variant="default">{log.entity_type}</Badge>
+                </div>
+                {log.entity_id && (
+                  <p className="font-mono text-[11px] text-slate-500 break-all">
+                    ID: {log.entity_id}
+                  </p>
+                )}
+                {Object.keys(log.details || {}).length > 0 && (
+                  <p className="font-mono text-[11px] text-slate-600 break-words bg-slate-50 rounded-lg p-2 border border-slate-100">
+                    {JSON.stringify(log.details)}
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-400">
+                  {formatDate(log.created_at)}
+                </p>
+              </Card>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50/90 text-xs uppercase tracking-wider text-[#0B2545] border-b border-slate-200/80">
+                <tr>
+                  <th className="px-4 py-3.5">Action</th>
+                  <th className="px-4 py-3.5">Entity</th>
+                  <th className="px-4 py-3.5">Details</th>
+                  <th className="px-4 py-3.5 text-right">Timestamp</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtered.map((log) => (
+                  <tr key={log.id} className="hover:bg-sky-50/40 transition-colors align-top">
+                    <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#0B2545]">
+                      {log.action}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs">
+                      <Badge variant="default">{log.entity_type}</Badge>
+                      {log.entity_id && (
+                        <p className="mt-1 font-mono text-[11px] text-slate-500">
+                          {log.entity_id}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[11px] text-slate-600 max-w-md break-words">
+                      {Object.keys(log.details || {}).length > 0
+                        ? JSON.stringify(log.details)
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-slate-500 text-right whitespace-nowrap">
+                      {formatDate(log.created_at)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

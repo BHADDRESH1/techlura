@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { PublicShell } from "@/components/layout/public-shell";
+import { AuthShell } from "@/components/layout/auth-shell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LoginForm } from "@/components/auth/login-form";
@@ -21,46 +21,49 @@ export default async function AdminLoginPage() {
   if (session?.profile?.role === "intern") redirect("/dashboard");
 
   return (
-    <PublicShell>
-      <section className="py-16 bg-gradient-to-b from-slate-100/80 to-white">
-        <div className="techlura-container max-w-md">
-          <SupabaseConfigAlert missingVars={missing} />
-          <div className="text-center mb-8">
-            <Badge variant="navy">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Restricted Access
-            </Badge>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
-              TECHLURA Admin Portal
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Authorized administrator authentication only. Public admin
-              registration is disabled.
-            </p>
-          </div>
-
-          <Card className="border-[#0B2545]/20 shadow-md">
-            <CardHeader>
-              <CardTitle>Administrator Sign In</CardTitle>
-              <CardDescription>
-                Sign in with your provisioned TECHLURA admin credentials.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <LoginForm mode="admin" />
-              <div className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
-                Student or intern?{" "}
-                <Link
-                  href="/login"
-                  className="font-semibold text-sky-700 hover:underline"
-                >
-                  Go to Intern Login
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
+    <AuthShell
+      mode="admin"
+      badgeText="Restricted Operations Console"
+      headline="TECHLURA Administrator Control Center."
+      subheadline="Verify intern UPI enrollments, manage Task & Guidelines PDFs, review GitHub and LinkedIn project links, and issue official certificates."
+    >
+      <div className="space-y-5">
+        <SupabaseConfigAlert missingVars={missing} />
+        <div className="space-y-2 text-center lg:text-left">
+          <Badge variant="navy">
+            <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
+            Restricted Access
+          </Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2545]">
+            Administrator Sign In
+          </h1>
+          <p className="text-sm text-slate-600">
+            Authorized TECHLURA administrator credentials only. Public admin
+            registration is disabled.
+          </p>
         </div>
-      </section>
-    </PublicShell>
+
+        <Card className="border-slate-200/90 shadow-md">
+          <CardHeader className="pb-4">
+            <CardTitle>Admin Authentication</CardTitle>
+            <CardDescription>
+              Sign in to open the TECHLURA Admin Console.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LoginForm mode="admin" />
+            <div className="mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+              Student or intern?{" "}
+              <Link
+                href="/login"
+                className="font-semibold text-[#1D4ED8] hover:underline"
+              >
+                Go to Intern Login
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </AuthShell>
   );
 }

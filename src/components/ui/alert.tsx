@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "relative w-full rounded-xl border p-4 text-sm",
+  "relative w-full rounded-xl border p-4 text-sm shadow-2xs",
   {
     variants: {
       variant: {
-        default: "border-sky-200 bg-sky-50 text-[#0B2545]",
-        success: "border-emerald-200 bg-emerald-50 text-emerald-900",
-        warning: "border-amber-200 bg-amber-50 text-amber-900",
-        destructive: "border-red-200 bg-red-50 text-red-900",
+        default: "border-sky-200 bg-sky-50/70 text-[#0B2545]",
+        success: "border-emerald-200 bg-emerald-50/80 text-emerald-950",
+        warning: "border-amber-200 bg-amber-50/80 text-amber-950",
+        destructive: "border-red-200 bg-red-50/80 text-red-950",
       },
     },
     defaultVariants: {

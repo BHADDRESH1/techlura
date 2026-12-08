@@ -1,5 +1,5 @@
 import React from "react";
-import { PublicShell } from "@/components/layout/public-shell";
+import { AuthShell } from "@/components/layout/auth-shell";
 import {
   Card,
   CardContent,
@@ -35,34 +35,37 @@ export default async function AuthVerifiedPage({
           : "success";
 
   return (
-    <PublicShell>
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-sky-50/70 to-white">
-        <div className="techlura-container max-w-md">
-          <div className="text-center mb-8">
-            <Badge variant="sky">Account Verification</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
-              TECHLURA Intern Portal
-            </h1>
-          </div>
-
-          <Card className="border-sky-200 shadow-sm">
-            <CardHeader>
-              <CardTitle>Account Confirmation</CardTitle>
-              <CardDescription>
-                Verification status for your intern authentication link.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <AuthVerifiedCard
-                initialStatus={initialStatus}
-                initialType={params.type ?? null}
-                initialMessage={params.message ?? null}
-                initialReason={params.reason ?? null}
-              />
-            </CardContent>
-          </Card>
+    <AuthShell
+      mode="intern"
+      badgeText="Account Verification"
+      headline="Email confirmation & portal verification."
+      subheadline="We validate your verification token securely via Supabase before unlocking your intern account."
+    >
+      <div className="space-y-5">
+        <div className="space-y-2 text-center lg:text-left">
+          <Badge variant="cyan">Account Verification</Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2545]">
+            TECHLURA Intern Portal
+          </h1>
         </div>
-      </section>
-    </PublicShell>
+
+        <Card className="border-slate-200/90">
+          <CardHeader className="pb-4">
+            <CardTitle>Account Confirmation</CardTitle>
+            <CardDescription>
+              Verification status for your intern authentication link.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AuthVerifiedCard
+              initialStatus={initialStatus}
+              initialType={params.type ?? null}
+              initialMessage={params.message ?? null}
+              initialReason={params.reason ?? null}
+            />
+          </CardContent>
+        </Card>
+      </div>
+    </AuthShell>
   );
 }

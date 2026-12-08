@@ -8,7 +8,13 @@ import {
   ShieldAlert,
   Clock,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -43,10 +49,18 @@ export function UpiPaymentPanel({
   );
 
   return (
-    <Card className="border-sky-200 bg-sky-50/40">
-      <CardHeader className="border-b border-sky-100 bg-white rounded-t-xl">
+    <Card className="overflow-hidden border-sky-200/90 bg-[#F8FBFF]">
+      <CardHeader className="border-b border-slate-200/80 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="warning">
+          <Badge
+            variant={
+              enrollmentStatus === "approved"
+                ? "success"
+                : enrollmentStatus === "rejected"
+                  ? "destructive"
+                  : "warning"
+            }
+          >
             <Clock className="h-3.5 w-3.5" />
             {enrollmentStatus === "approved"
               ? "Payment Approved"
@@ -58,18 +72,20 @@ export function UpiPaymentPanel({
             Manual UPI Verification &bull; No Automated Gateway
           </span>
         </div>
-        <CardTitle className="pt-2">UPI Payment &amp; Screenshot Submission</CardTitle>
+        <CardTitle className="pt-2">
+          UPI Payment &amp; Screenshot Verification
+        </CardTitle>
         <CardDescription>
-          Complete payment manually via UPI, then submit your payment
-          screenshot and UPI transaction ID in the official Google Form.
+          Scan the official UPI QR below, pay the exact fee, and submit your
+          transaction ID &amp; screenshot via the Google Form.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="p-6 space-y-6">
+      <CardContent className="p-5 sm:p-6 space-y-5">
         {/* Selected Program Summary */}
-        <div className="grid gap-4 sm:grid-cols-3 rounded-xl border border-sky-200 bg-white p-4">
+        <div className="grid gap-3 sm:grid-cols-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Program Name
             </p>
             <p className="mt-1 text-sm font-bold text-[#0B2545]">
@@ -77,7 +93,7 @@ export function UpiPaymentPanel({
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Selected Duration
             </p>
             <p className="mt-1 text-sm font-bold text-[#0B2545]">
@@ -85,10 +101,10 @@ export function UpiPaymentPanel({
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Program Fee
             </p>
-            <p className="mt-1 text-lg font-extrabold text-sky-700 flex items-center gap-0.5">
+            <p className="mt-1 text-lg font-extrabold text-[#1D4ED8] flex items-center gap-0.5 tabular-nums">
               <IndianRupee className="h-4 w-4" />
               {formatINR(feeAmount).replace("₹", "")}
             </p>
@@ -96,8 +112,11 @@ export function UpiPaymentPanel({
         </div>
 
         {/* UPI QR + Instructions */}
-        <div className="grid gap-6 md:grid-cols-12 items-start">
-          <div className="md:col-span-5 flex flex-col items-center rounded-xl border border-sky-200 bg-white p-5 text-center">
+        <div className="grid gap-5 md:grid-cols-12 items-start">
+          <div className="md:col-span-5 flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white p-5 text-center shadow-2xs">
+            <span className="mb-3 inline-flex items-center rounded-full bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2545]">
+              Step 1 &bull; Scan &amp; Pay
+            </span>
             {upiQrUrl ? (
               <>
                 <Image
@@ -105,14 +124,14 @@ export function UpiPaymentPanel({
                   alt="Official TECHLURA UPI QR Code"
                   width={208}
                   height={208}
-                  className="h-52 w-52 rounded-lg object-contain border border-sky-100 p-2 bg-white"
+                  className="h-48 w-48 sm:h-52 sm:w-52 rounded-xl object-contain border border-slate-200/80 p-2 bg-white"
                 />
                 <p className="mt-3 text-xs font-semibold text-[#0B2545]">
                   Official TECHLURA UPI QR Code
                 </p>
               </>
             ) : (
-              <div className="flex h-52 w-52 flex-col items-center justify-center rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/60 p-4 text-center">
+              <div className="flex h-48 w-48 sm:h-52 sm:w-52 flex-col items-center justify-center rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/60 p-4 text-center">
                 <QrCode className="h-12 w-12 text-sky-600 mb-2" />
                 <p className="text-xs font-bold text-[#0B2545]">
                   UPI QR Placeholder
@@ -124,22 +143,24 @@ export function UpiPaymentPanel({
             )}
 
             {upiId && (
-              <div className="mt-3 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-mono font-semibold text-[#0B2545] border border-sky-100">
+              <div className="mt-3 w-full rounded-xl bg-slate-50 px-3 py-2 text-xs font-mono font-semibold text-[#0B2545] border border-slate-200/80 break-all">
                 UPI ID: {upiId}
               </div>
             )}
           </div>
 
           <div className="md:col-span-7 space-y-4">
-            <div className="rounded-xl border border-sky-100 bg-white p-4 space-y-2">
-              <h4 className="text-sm font-bold text-[#0B2545]">
-                Payment Instructions
-              </h4>
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 space-y-2.5 shadow-2xs">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-[#0B2545]">
+                  Step 2 &bull; Payment &amp; Verification Instructions
+                </h4>
+              </div>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {upiInstructions ||
                   "Scan the official Techlura UPI QR code using any UPI app, pay the exact program fee shown above, and submit your payment screenshot with UPI transaction/reference ID through the Google Form button below."}
               </p>
-              <ul className="mt-2 list-disc list-inside text-xs text-slate-600 space-y-1">
+              <ul className="mt-2 list-disc list-inside text-xs text-slate-600 space-y-1.5">
                 <li>
                   Ensure the Google Form includes your full name, registered
                   email, selected program, duration, fee paid, UPI
@@ -150,8 +171,8 @@ export function UpiPaymentPanel({
                   the TECHLURA admin manually confirms your payment.
                 </li>
                 <li>
-                  Internship task PDFs unlock automatically once your status is
-                  updated to <strong>Approved</strong>.
+                  Project Task PDFs and Guidelines unlock automatically once
+                  your status becomes <strong>Approved</strong>.
                 </li>
               </ul>
             </div>
@@ -169,8 +190,8 @@ export function UpiPaymentPanel({
                   </a>
                 </Button>
                 <p className="text-[11px] text-slate-500 text-center">
-                  Opens external Google Form in a new tab. Admin approval is
-                  still required after submission.
+                  Opens the official payment form in a new tab. Manual admin
+                  review applies after submission.
                 </p>
               </div>
             ) : (

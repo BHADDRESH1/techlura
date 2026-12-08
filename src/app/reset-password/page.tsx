@@ -1,5 +1,5 @@
 import React from "react";
-import { PublicShell } from "@/components/layout/public-shell";
+import { AuthShell } from "@/components/layout/auth-shell";
 import {
   Card,
   CardContent,
@@ -22,33 +22,36 @@ export default async function ResetPasswordPage() {
   const { missing } = getSupabasePublicEnv();
 
   return (
-    <PublicShell>
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-sky-50/70 to-white">
-        <div className="techlura-container max-w-md">
-          <SupabaseConfigAlert missingVars={missing} />
-          <div className="text-center mb-8">
-            <Badge variant="sky">Intern Portal</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
-              Set New Password
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Choose a strong new password for your TECHLURA intern account.
-            </p>
-          </div>
-
-          <Card className="border-sky-200 shadow-sm">
-            <CardHeader>
-              <CardTitle>Update Password</CardTitle>
-              <CardDescription>
-                Use at least 8 characters including letters and numbers.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ResetPasswordForm hasServerSession={Boolean(session?.userId)} />
-            </CardContent>
-          </Card>
+    <AuthShell
+      mode="intern"
+      badgeText="Password Reset"
+      headline="Secure your TECHLURA intern account."
+      subheadline="Choose a strong new password to protect your enrollments, task submissions, and verified certificates."
+    >
+      <div className="space-y-5">
+        <SupabaseConfigAlert missingVars={missing} />
+        <div className="space-y-2 text-center lg:text-left">
+          <Badge variant="cyan">Intern Portal</Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2545]">
+            Set New Password
+          </h1>
+          <p className="text-sm text-slate-600">
+            Choose a strong new password for your TECHLURA intern account.
+          </p>
         </div>
-      </section>
-    </PublicShell>
+
+        <Card className="border-slate-200/90">
+          <CardHeader className="pb-4">
+            <CardTitle>Update Password</CardTitle>
+            <CardDescription>
+              Use at least 8 characters including letters and numbers.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ResetPasswordForm hasServerSession={Boolean(session?.userId)} />
+          </CardContent>
+        </Card>
+      </div>
+    </AuthShell>
   );
 }

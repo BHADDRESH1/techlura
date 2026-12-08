@@ -1,14 +1,20 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
+  --surface-muted: #f4f8fc;
+  --surface-elevated: #ffffff;
   --navy-950: #06152e;
   --navy-900: #0b2545;
   --navy-800: #13315c;
-  --navy-700: #1e3a8a;
+  --royal-700: #1e40af;
+  --royal-600: #1d4ed8;
   --sky-600: #0284c7;
   --sky-500: #0ea5e9;
+  --cyan-500: #06b6d4;
+  --cyan-100: #cffafe;
   --sky-100: #e0f2fe;
   --sky-50: #f0f9ff;
   --border: #dbeafe;
@@ -30,10 +36,45 @@ body {
   color: var(--foreground);
   font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes techlura-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @layer utilities {
   .techlura-container {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .saas-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(11,37,69,0.04),0_8px_24px_-12px_rgba(11,37,69,0.08)] transition-all duration-200;
+  }
+
+  .saas-card-interactive {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(11,37,69,0.04),0_8px_24px_-12px_rgba(11,37,69,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300/90 hover:shadow-[0_4px_12px_rgba(11,37,69,0.06),0_16px_32px_-14px_rgba(2,132,199,0.18)];
+  }
+
+  .saas-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .animate-fade-up {
+    animation: techlura-fade-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }

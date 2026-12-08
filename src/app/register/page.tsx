@@ -1,6 +1,6 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { PublicShell } from "@/components/layout/public-shell";
+import { AuthShell } from "@/components/layout/auth-shell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { InternRegisterForm } from "@/components/auth/intern-register-form";
@@ -19,35 +19,38 @@ export default async function RegisterPage() {
   if (session?.profile?.role === "admin") redirect("/admin/dashboard");
 
   return (
-    <PublicShell>
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-sky-50/70 to-white">
-        <div className="techlura-container max-w-2xl">
-          <SupabaseConfigAlert missingVars={missing} />
-          <div className="text-center mb-8">
-            <Badge variant="sky">Techlura Learning &amp; Development</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#0B2545]">
-              Intern Registration
-            </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Create your student intern account to enroll in programs, download
-              project briefs, submit work, and receive verified certificates.
-            </p>
-          </div>
-
-          <Card className="border-sky-200 shadow-sm">
-            <CardHeader>
-              <CardTitle>Student Academic &amp; Account Details</CardTitle>
-              <CardDescription>
-                All fields are required for internship records and certificate
-                issuance.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <InternRegisterForm />
-            </CardContent>
-          </Card>
+    <AuthShell
+      mode="intern"
+      badgeText="New Intern Onboarding"
+      headline="Launch your hands-on tech internship with TECHLURA."
+      subheadline="Create your student profile once to enroll across internship domains, track manual payment verification, and build portfolio-ready work."
+      maxWidthClass="max-w-2xl"
+    >
+      <div className="space-y-5">
+        <SupabaseConfigAlert missingVars={missing} />
+        <div className="space-y-2 text-center lg:text-left">
+          <Badge variant="cyan">Student Intern Registration</Badge>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2545]">
+            Create Intern Account
+          </h1>
+          <p className="text-sm text-slate-600">
+            Provide accurate academic details for enrollment tracking and
+            certificate issuance.
+          </p>
         </div>
-      </section>
-    </PublicShell>
+
+        <Card className="border-slate-200/90">
+          <CardHeader className="pb-4">
+            <CardTitle>Academic &amp; Account Details</CardTitle>
+            <CardDescription>
+              All fields are required to create your verified intern profile.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <InternRegisterForm />
+          </CardContent>
+        </Card>
+      </div>
+    </AuthShell>
   );
 }

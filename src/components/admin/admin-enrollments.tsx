@@ -1,16 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, Search, XCircle } from "lucide-react";
 import type { Enrollment } from "@/lib/types/database";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { formatDate, formatINR } from "@/lib/utils";
+import { cn, formatDate, formatINR } from "@/lib/utils";
+
+const STATUS_TABS = [
+  { id: "all", label: "All" },
+  { id: "pending_verification", label: "Pending" },
+  { id: "approved", label: "Approved" },
+  { id: "rejected", label: "Rejected" },
+] as const;
 
 export function AdminEnrollments({
   enrollments,
@@ -19,6 +25,7 @@ export function AdminEnrollments({
 }) {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
   const [remarks, setRemarks] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -26,9 +33,18 @@ export function AdminEnrollments({
     text: string;
   } | null>(null);
 
-  const filtered = enrollments.filter((e) =>
-    statusFilter === "all" ? true : e.status === statusFilter
-  );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return enrollments.filter((e) => {
+      if (statusFilter !== "all" && e.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        (e.intern?.full_name || "").toLowerCase().includes(q) ||
+        (e.intern?.email || "").toLowerCase().includes(q) ||
+        (e.program?.title || "").toLowerCase().includes(q)
+      );
+    });
+  }, [enrollments, statusFilter, search]);
 
   const handleVerify = async (
     enrollmentId: string,
@@ -71,27 +87,62 @@ export function AdminEnrollments({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#0B2545]">
-            Enrollment Verification
-          </h2>
-          <p className="text-sm text-slate-600">
-            Manually verify UPI payments against Google Form entries before
-            approving enrollments and unlocking task PDFs.
-          </p>
+      <div>
+        <h2 className="text-2xl font-extrabold tracking-tight text-[#0B2545]">
+          Enrollment &amp; Payment Verification
+        </h2>
+        <p className="text-sm text-slate-600">
+          Verify UPI payments against Google Form submissions before approving
+          enrollments and unlocking Task &amp; Guidelines PDFs.
+        </p>
+      </div>
+
+      {/* Filter & Search Toolbar */}
+      <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white p-1 overflow-x-auto">
+          {STATUS_TABS.map((tab) => {
+            const count =
+              tab.id === "all"
+                ? enrollments.length
+                : enrollments.filter((e) => e.status === tab.id).length;
+            const active = statusFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
+                  active
+                    ? "bg-[#0B2545] text-white shadow-2xs"
+                    : "text-slate-600 hover:bg-slate-100"
+                )}
+              >
+                {tab.label}
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.2 text-[10px] tabular-nums",
+                    active
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-600"
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <Select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="sm:w-56"
-        >
-          <option value="all">All Statuses</option>
-          <option value="pending_verification">Pending Verification</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </Select>
+        <div className="relative md:w-72">
+          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search intern, email, program..."
+            className="pl-10"
+          />
+        </div>
       </div>
 
       {feedback && (
@@ -101,14 +152,17 @@ export function AdminEnrollments({
       )}
 
       {filtered.length === 0 ? (
-        <Card className="p-8 text-center">
-          <Clock className="h-8 w-8 text-sky-600 mx-auto mb-2" />
+        <Card className="p-10 text-center">
+          <Clock className="h-8 w-8 text-[#1D4ED8] mx-auto mb-2" />
           <p className="font-semibold text-[#0B2545]">No enrollments found</p>
+          <p className="text-xs text-slate-500 mt-1">
+            Adjust your filter tab or search query.
+          </p>
         </Card>
       ) : (
         <div className="space-y-4">
           {filtered.map((enr) => (
-            <Card key={enr.id} className="border-sky-100">
+            <Card key={enr.id}>
               <CardContent className="p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1">
@@ -132,14 +186,16 @@ export function AdminEnrollments({
                       {enr.intern?.email} &bull; Phone:{" "}
                       {enr.intern?.phone || "—"}
                     </p>
-                    <p className="text-sm font-medium text-sky-800 pt-1">
+                    <p className="text-sm font-medium text-[#1D4ED8] pt-1">
                       {enr.program?.title || "Program"} &bull;{" "}
                       {enr.duration_snapshot} &bull;{" "}
-                      <strong>{formatINR(enr.fee_snapshot)}</strong>
+                      <strong className="tabular-nums">
+                        {formatINR(enr.fee_snapshot)}
+                      </strong>
                     </p>
                   </div>
 
-                  <div className="text-xs text-slate-500 text-right">
+                  <div className="text-xs text-slate-500 sm:text-right">
                     <p>Requested: {formatDate(enr.created_at)}</p>
                     {enr.verified_at && (
                       <p>Decision: {formatDate(enr.verified_at)}</p>
@@ -147,7 +203,7 @@ export function AdminEnrollments({
                   </div>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center pt-2 border-t border-sky-50">
+                <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center pt-3 border-t border-slate-100">
                   <Input
                     placeholder="Admin remarks (e.g., Verified UPI Ref #...)"
                     value={remarks[enr.id] ?? enr.admin_remarks ?? ""}
