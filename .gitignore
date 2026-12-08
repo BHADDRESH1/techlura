@@ -30,9 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (keep .env.example template only; never commit .env.local or secrets)
+# env files (keep .env.example and .env.production public templates only; never commit .env.local or secrets)
 .env*
 !.env.example
+!.env.production
 *.log
 
 # vercel

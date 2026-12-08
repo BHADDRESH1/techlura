@@ -58,6 +58,18 @@ const ASSETS = [
       "company/company_profile_pdf_path/techlura-company-profile.pdf",
     contentType: "application/pdf",
   },
+  {
+    field: "certificate_template_path",
+    localPath: path.join(
+      process.cwd(),
+      "public",
+      "documents",
+      "techlura-certificate-template.pdf"
+    ),
+    storagePath:
+      "company/certificate_template_path/techlura-certificate-template.pdf",
+    contentType: "application/pdf",
+  },
 ];
 
 async function main() {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { classifySupabaseError } from "@/lib/supabase/errors";
+import { getAppUrl } from "@/lib/url";
 import { internRegistrationSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
@@ -63,15 +64,13 @@ export async function POST(req: Request) {
     }
 
     // 2. Register user in Supabase Auth (handle_new_user trigger assigns role = 'intern')
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "")
-      .trim()
-      .replace(/\/+$/, "");
+    const appUrl = getAppUrl(req);
 
     const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password: parsed.data.password,
       options: {
-        ...(appUrl ? { emailRedirectTo: `${appUrl}/login` } : {}),
+        emailRedirectTo: `${appUrl}/auth/callback?next=/auth/verified`,
         data: {
           full_name: parsed.data.full_name,
           phone: parsed.data.phone,

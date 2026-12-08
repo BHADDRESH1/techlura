@@ -5,6 +5,24 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Enter your registered email address."),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .regex(/[A-Za-z]/, "Password must contain at least one letter.")
+      .regex(/[0-9]/, "Password must contain at least one number."),
+    confirm_password: z.string(),
+  })
+  .refine((data) => data.password === data.confirm_password, {
+    message: "Passwords do not match.",
+    path: ["confirm_password"],
+  });
+
 export const internRegistrationSchema = z
   .object({
     full_name: z
@@ -132,6 +150,10 @@ export const taskInputSchema = z.object({
 
 export const issueCertificateSchema = z.object({
   enrollment_id: z.string().uuid(),
+  start_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid start date format.")
+    .optional(),
   completion_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format."),
   is_demonstration_template: z.boolean().default(true),
 });

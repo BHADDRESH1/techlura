@@ -43,7 +43,7 @@ const DEFAULT_COMPANY_SETTINGS: CompanySettings = {
   company_profile_pdf_path: "/documents/techlura-company-profile.pdf",
   founder_photo_path: null,
   team_photos_paths: [],
-  certificate_template_path: null,
+  certificate_template_path: "/documents/techlura-certificate-template.pdf",
   authorized_signatory_name: null,
   authorized_signatory_title: null,
   contact_email: "hr.techlura@gmail.com",
@@ -112,6 +112,9 @@ const fetchCompanySettingsCached = unstable_cache(
       company_profile_pdf_path:
         raw.company_profile_pdf_path ||
         DEFAULT_COMPANY_SETTINGS.company_profile_pdf_path,
+      certificate_template_path:
+        raw.certificate_template_path ||
+        DEFAULT_COMPANY_SETTINGS.certificate_template_path,
       contact_email:
         raw.contact_email || DEFAULT_COMPANY_SETTINGS.contact_email,
       contact_phone:

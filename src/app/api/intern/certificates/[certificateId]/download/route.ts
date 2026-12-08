@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { generateCertificatePdf } from "@/lib/certificates/generate-pdf";
 import { getCompanySettings } from "@/lib/data/public";
 import { loadCompanyLogoBytes } from "@/lib/certificates/load-logo";
+import { loadCertificateTemplateBytes } from "@/lib/certificates/load-template";
+import { getAppUrl } from "@/lib/url";
 
 export async function GET(
   _req: Request,
@@ -69,11 +71,12 @@ export async function GET(
 
   // Fallback on-the-fly PDF generation if file not stored yet
   const settings = await getCompanySettings();
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ||
-    "http://localhost:3000";
+  const appUrl = getAppUrl(_req);
 
-  const logoBytes = await loadCompanyLogoBytes(settings.company_logo_path);
+  const [logoBytes, templateBytes] = await Promise.all([
+    loadCompanyLogoBytes(settings.company_logo_path),
+    loadCertificateTemplateBytes(settings.certificate_template_path),
+  ]);
 
   const pdfBytes = await generateCertificatePdf({
     certificateNumber: cert.certificate_number,
@@ -81,10 +84,12 @@ export async function GET(
     programTitle: cert.program_title_snapshot,
     durationLabel: cert.duration_snapshot,
     completionDate: cert.completion_date,
+    issuedDate: cert.issued_at?.slice(0, 10),
     verificationUrl: `${appUrl}/verify/${encodeURIComponent(cert.certificate_number)}`,
     authorizedSignatoryName: settings.authorized_signatory_name,
     authorizedSignatoryTitle: settings.authorized_signatory_title,
     companyLogoBytes: logoBytes,
+    templateBytes,
     isDemonstrationTemplate: cert.is_demonstration_template,
   });
 

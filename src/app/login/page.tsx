@@ -5,6 +5,7 @@ import { PublicShell } from "@/components/layout/public-shell";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { LoginForm } from "@/components/auth/login-form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { SupabaseConfigAlert } from "@/components/ui/supabase-config-alert";
 import { getCurrentSession } from "@/lib/auth/session";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
@@ -16,9 +17,31 @@ export const metadata = {
 export default async function InternLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{
+    next?: string;
+    reset?: string;
+    verified?: string;
+    code?: string;
+    token_hash?: string;
+    type?: string;
+    error?: string;
+    error_description?: string;
+  }>;
 }) {
   const params = await searchParams;
+
+  if (params.code || params.token_hash || params.error || params.error_description) {
+    const callbackQs = new URLSearchParams();
+    if (params.code) callbackQs.set("code", params.code);
+    if (params.token_hash) callbackQs.set("token_hash", params.token_hash);
+    if (params.type) callbackQs.set("type", params.type);
+    if (params.error) callbackQs.set("error", params.error);
+    if (params.error_description) {
+      callbackQs.set("error_description", params.error_description);
+    }
+    redirect(`/auth/callback?${callbackQs.toString()}`);
+  }
+
   const session = await getCurrentSession();
   const { missing } = getSupabasePublicEnv();
   if (session?.profile?.role === "intern") redirect("/dashboard");
@@ -52,7 +75,25 @@ export default async function InternLoginPage({
                 Use the email and password from your intern registration.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              {params.reset === "success" && (
+                <Alert variant="success">
+                  <AlertTitle>Password Updated</AlertTitle>
+                  <AlertDescription>
+                    Your password has been reset successfully. Sign in with your
+                    new password below.
+                  </AlertDescription>
+                </Alert>
+              )}
+              {params.verified === "1" && (
+                <Alert variant="success">
+                  <AlertTitle>Email Verified</AlertTitle>
+                  <AlertDescription>
+                    Your email is confirmed. Sign in below to open your Intern
+                    Dashboard.
+                  </AlertDescription>
+                </Alert>
+              )}
               <LoginForm mode="intern" nextPath={safeNext} />
               <div className="mt-5 pt-4 border-t border-sky-100 text-center text-xs text-slate-500">
                 TECHLURA Administrator?{" "}

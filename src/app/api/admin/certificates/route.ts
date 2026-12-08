@@ -6,6 +6,8 @@ import { issueCertificateSchema } from "@/lib/validation/schemas";
 import { generateCertificatePdf } from "@/lib/certificates/generate-pdf";
 import { getCompanySettings } from "@/lib/data/public";
 import { loadCompanyLogoBytes } from "@/lib/certificates/load-logo";
+import { loadCertificateTemplateBytes } from "@/lib/certificates/load-template";
+import { getAppUrl } from "@/lib/url";
 
 export async function POST(req: Request) {
   const auth = await assertAdminApi();
@@ -88,22 +90,31 @@ export async function POST(req: Request) {
     const durationLabel = enrollment.duration_snapshot;
 
     const settings = await getCompanySettings();
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ||
-      "http://localhost:3000";
+    const appUrl = getAppUrl(req);
+    const today = new Date().toISOString().slice(0, 10);
+    const startDate =
+      parsed.data.start_date ||
+      enrollment.verified_at?.slice(0, 10) ||
+      enrollment.created_at?.slice(0, 10);
 
-    const logoBytes = await loadCompanyLogoBytes(settings.company_logo_path);
+    const [logoBytes, templateBytes] = await Promise.all([
+      loadCompanyLogoBytes(settings.company_logo_path),
+      loadCertificateTemplateBytes(settings.certificate_template_path),
+    ]);
 
     const pdfBytes = await generateCertificatePdf({
       certificateNumber,
       internName,
       programTitle,
       durationLabel,
+      startDate,
       completionDate: parsed.data.completion_date,
+      issuedDate: today,
       verificationUrl: `${appUrl}/verify/${encodeURIComponent(certificateNumber)}`,
       authorizedSignatoryName: settings.authorized_signatory_name,
       authorizedSignatoryTitle: settings.authorized_signatory_title,
       companyLogoBytes: logoBytes,
+      templateBytes,
       isDemonstrationTemplate: parsed.data.is_demonstration_template,
     });
 

@@ -336,6 +336,19 @@ export function AdminShell({
                 hasAuthorizedSignatory={Boolean(
                   settings.authorized_signatory_name?.trim()
                 )}
+                certificateTemplatePath={settings.certificate_template_path}
+                certificateTemplateUrl={
+                  !settings.certificate_template_path
+                    ? null
+                    : settings.certificate_template_path.startsWith("/") ||
+                        settings.certificate_template_path.startsWith("http")
+                      ? settings.certificate_template_path
+                      : publicBaseUrl
+                        ? `${publicBaseUrl}/storage/v1/object/public/public-assets/${settings.certificate_template_path
+                            .replace(/^public-assets\//, "")
+                            .replace(/^\/+/, "")}`
+                        : null
+                }
               />
             )}
             {activeSection === "assets" && (

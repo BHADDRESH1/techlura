@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -9,13 +9,27 @@ import {
 import {
   companySettingsUpdateSchema,
   contactEnquirySchema,
+  forgotPasswordSchema,
   internRegistrationSchema,
+  resetPasswordSchema,
   reviewSubmissionSchema,
   sanitizeFilename,
   validateUploadFile,
   verifyEnrollmentSchema,
 } from "@/lib/validation/schemas";
-import { generateCertificatePdf } from "@/lib/certificates/generate-pdf";
+import {
+  getAppUrl,
+  PRODUCTION_APP_URL,
+  sanitizeNextPath,
+} from "@/lib/url";
+import {
+  deriveStartDate,
+  formatDateDDMMYYYY,
+  formatInternshipDurationPhrase,
+  generateCertificatePdf,
+} from "@/lib/certificates/generate-pdf";
+import { loadCertificateTemplateBytes } from "@/lib/certificates/load-template";
+import { PDFDocument } from "pdf-lib";
 import { formatDate, formatINR, slugify } from "@/lib/utils";
 import { classifySupabaseError } from "@/lib/supabase/errors";
 import { getPublicAssetUrl } from "@/lib/data/public";
@@ -174,6 +188,43 @@ describe("Certificate PDF Generation & Formatting", () => {
     expect(pdfBytes.byteLength).toBeGreaterThan(2000);
     const header = Buffer.from(pdfBytes.slice(0, 5)).toString("ascii");
     expect(header).toBe("%PDF-");
+  });
+
+  it("generates a valid PDF buffer using the official uploaded certificate template and handles long names/titles", async () => {
+    const templateBytes = await loadCertificateTemplateBytes(
+      "/documents/techlura-certificate-template.pdf"
+    );
+    expect(templateBytes).not.toBeNull();
+
+    const pdfBytes = await generateCertificatePdf({
+      certificateNumber: "TL-2026-AB12CD",
+      internName: "Venkata Subrahmanya Narasimha Rao",
+      programTitle: "Artificial Intelligence & Machine Learning Engineering",
+      durationLabel: "2 Months",
+      startDate: "2026-10-08",
+      completionDate: "2026-12-08",
+      issuedDate: "2026-12-08",
+      verificationUrl: "https://techlura-je8u.vercel.app/verify/TL-2026-AB12CD",
+      authorizedSignatoryName: null,
+      authorizedSignatoryTitle: null,
+      companyLogoBytes: null,
+      templateBytes,
+      isDemonstrationTemplate: true,
+    });
+
+    expect(pdfBytes.byteLength).toBeGreaterThan(50000);
+    const loaded = await PDFDocument.load(pdfBytes);
+    expect(loaded.getPageCount()).toBe(1);
+    expect(loaded.getPages()[0].getSize()).toEqual({ width: 842, height: 595 });
+
+    expect(formatDateDDMMYYYY("2026-12-08")).toBe("08/12/2026");
+    expect(formatInternshipDurationPhrase("15 Days")).toBe(
+      "15-day internship"
+    );
+    expect(formatInternshipDurationPhrase("2 Months")).toBe(
+      "2-month internship"
+    );
+    expect(deriveStartDate("2026-12-08", "15 Days")).toBe("2026-11-23");
   });
 
   it("formats INR and slugs cleanly", () => {
@@ -377,5 +428,81 @@ describe("Supabase PostgREST Relationship Disambiguation", () => {
     );
     expect(adminDashboard).not.toContain("intern:profiles(*)");
     expect(certRoute).not.toContain("intern:profiles(*)");
+  });
+});
+
+describe("Production URL Resolution & Password Recovery Schemas", () => {
+  it("never falls back to localhost in production or Vercel environments", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+
+    expect(getAppUrl()).toBe(PRODUCTION_APP_URL);
+
+    const vercelReq = new Request("http://localhost:3000/api/auth/register", {
+      headers: {
+        "x-forwarded-host": "techlura-je8u.vercel.app",
+        "x-forwarded-proto": "https",
+      },
+    });
+    expect(getAppUrl(vercelReq)).toBe("https://techlura-je8u.vercel.app");
+
+    vi.unstubAllEnvs();
+  });
+
+  it("preserves localhost URL during local development", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+
+    expect(getAppUrl()).toBe("http://localhost:3000");
+    vi.unstubAllEnvs();
+  });
+
+  it("includes non-secret .env.production pointing to Vercel URL", () => {
+    const envProdPath = path.resolve(__dirname, "..", ".env.production");
+    const content = fs.readFileSync(envProdPath, "utf8");
+    expect(content).toContain(
+      "NEXT_PUBLIC_APP_URL=https://techlura-je8u.vercel.app"
+    );
+    expect(content).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+  });
+
+  it("sanitizes post-auth redirect paths against open redirects", () => {
+    expect(sanitizeNextPath("/reset-password")).toBe("/reset-password");
+    expect(sanitizeNextPath("//evil.com", "/dashboard")).toBe("/dashboard");
+    expect(sanitizeNextPath("https://evil.com", "/dashboard")).toBe(
+      "/dashboard"
+    );
+  });
+
+  it("validates forgot-password and reset-password schemas", () => {
+    expect(
+      forgotPasswordSchema.safeParse({ email: "intern@college.edu" }).success
+    ).toBe(true);
+    expect(
+      forgotPasswordSchema.safeParse({ email: "invalid-email" }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        password: "NewPassword1",
+        confirm_password: "NewPassword1",
+      }).success
+    ).toBe(true);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        password: "short",
+        confirm_password: "short",
+      }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        password: "NewPassword1",
+        confirm_password: "DifferentPassword2",
+      }).success
+    ).toBe(false);
   });
 });
