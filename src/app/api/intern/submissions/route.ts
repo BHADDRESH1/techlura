@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCompanySettings } from "@/lib/data/public";
-import { sanitizeFilename, validateUploadFile } from "@/lib/validation/schemas";
+import {
+  isValidGithubRepoUrl,
+  isValidLinkedinPostUrl,
+  sanitizeFilename,
+  validateUploadFile,
+} from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
   try {
@@ -40,11 +45,37 @@ export async function POST(req: Request) {
     const enrollmentId = String(formData.get("enrollment_id") || "");
     const taskId = String(formData.get("task_id") || "");
     const internNotes = String(formData.get("intern_notes") || "").trim();
+    const githubRepoUrl = String(
+      formData.get("github_repo_url") || ""
+    ).trim();
+    const linkedinPostUrl = String(
+      formData.get("linkedin_post_url") || ""
+    ).trim();
     const file = formData.get("file");
 
     if (!enrollmentId || !taskId || !(file instanceof File)) {
       return NextResponse.json(
         { error: "Enrollment, task, and submission file are required." },
+        { status: 400 }
+      );
+    }
+
+    if (githubRepoUrl && !isValidGithubRepoUrl(githubRepoUrl)) {
+      return NextResponse.json(
+        {
+          error:
+            "Enter a valid GitHub repository URL starting with https://github.com/<owner>/<repository>.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (linkedinPostUrl && !isValidLinkedinPostUrl(linkedinPostUrl)) {
+      return NextResponse.json(
+        {
+          error:
+            "Enter a valid LinkedIn post URL (e.g., https://www.linkedin.com/posts/... or https://www.linkedin.com/feed/update/...).",
+        },
         { status: 400 }
       );
     }
@@ -78,6 +109,32 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Task is not currently active for submissions." },
         { status: 403 }
+      );
+    }
+
+    const { data: programFlags } = await adminClient
+      .from("internship_programs")
+      .select("github_required, linkedin_required")
+      .eq("id", enrollment.program_id)
+      .maybeSingle();
+
+    if (programFlags?.github_required && !githubRepoUrl) {
+      return NextResponse.json(
+        {
+          error:
+            "A valid GitHub Repository URL is required for this internship program.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (programFlags?.linkedin_required && !linkedinPostUrl) {
+      return NextResponse.json(
+        {
+          error:
+            "A valid LinkedIn Post URL is required for this internship program.",
+        },
+        { status: 400 }
       );
     }
 
@@ -165,6 +222,8 @@ export async function POST(req: Request) {
           file_name: file.name,
           file_size: file.size,
           intern_notes: internNotes || null,
+          github_repo_url: githubRepoUrl || null,
+          linkedin_post_url: linkedinPostUrl || null,
           status: "submitted",
           reviewed_at: null,
           reviewed_by: null,

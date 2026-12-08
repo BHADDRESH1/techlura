@@ -5,6 +5,7 @@ import { getCompanySettings, getPublicAssetUrl } from "@/lib/data/public";
 import type {
   Certificate,
   Enrollment,
+  ProgramGuideline,
   Submission,
   Task,
 } from "@/lib/types/database";
@@ -25,17 +26,22 @@ export default async function InternDashboardPage() {
 
   let enrollments: Enrollment[] = [];
   let tasks: Task[] = [];
+  let guidelines: ProgramGuideline[] = [];
   let submissions: Submission[] = [];
   let certificates: Certificate[] = [];
 
   if (supabase) {
-    const [enrRes, taskRes, subRes, certRes] = await Promise.all([
+    const [enrRes, taskRes, guideRes, subRes, certRes] = await Promise.all([
       supabase
         .from("enrollments")
         .select("*, program:internship_programs(*)")
         .eq("intern_id", userId)
         .order("created_at", { ascending: false }),
       supabase.from("tasks").select("*").order("created_at", { ascending: true }),
+      supabase
+        .from("program_guidelines")
+        .select("*")
+        .eq("is_published", true),
       supabase
         .from("submissions")
         .select("*")
@@ -50,6 +56,7 @@ export default async function InternDashboardPage() {
 
     enrollments = (enrRes.data as Enrollment[]) ?? [];
     tasks = (taskRes.data as Task[]) ?? [];
+    guidelines = (guideRes.data as ProgramGuideline[]) ?? [];
     submissions = (subRes.data as Submission[]) ?? [];
     certificates = (certRes.data as Certificate[]) ?? [];
   }
@@ -59,6 +66,7 @@ export default async function InternDashboardPage() {
       profile={profile}
       enrollments={enrollments}
       tasks={tasks}
+      guidelines={guidelines}
       submissions={submissions}
       certificates={certificates}
       logoUrl={getPublicAssetUrl(settings.company_logo_path)}
@@ -66,6 +74,7 @@ export default async function InternDashboardPage() {
       upiId={settings.upi_id}
       upiInstructions={settings.upi_instructions}
       googleFormUrl={settings.google_form_url}
+      companyLinkedinUrl={settings.social_links?.LinkedIn || null}
       allowedExtensions={settings.allowed_submission_extensions}
       maxSubmissionMb={settings.max_submission_size_mb}
     />

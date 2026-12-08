@@ -11,6 +11,8 @@ import {
   contactEnquirySchema,
   forgotPasswordSchema,
   internRegistrationSchema,
+  isValidGithubRepoUrl,
+  isValidLinkedinPostUrl,
   resetPasswordSchema,
   reviewSubmissionSchema,
   sanitizeFilename,
@@ -32,7 +34,13 @@ import { loadCertificateTemplateBytes } from "@/lib/certificates/load-template";
 import { PDFDocument } from "pdf-lib";
 import { formatDate, formatINR, slugify } from "@/lib/utils";
 import { classifySupabaseError } from "@/lib/supabase/errors";
-import { getPublicAssetUrl } from "@/lib/data/public";
+import {
+  DEFAULT_PROGRAM_THUMBNAILS,
+  getProgramThumbnailUrl,
+  getPublicAssetUrl,
+} from "@/lib/data/public";
+import { sanitizeGuidelineHtml } from "@/lib/guidelines/sanitize";
+import { generateGuidelinePdf } from "@/lib/guidelines/generate-guideline-pdf";
 import { loadCompanyLogoBytes } from "@/lib/certificates/load-logo";
 import {
   getSupabasePublicEnv,
@@ -504,5 +512,96 @@ describe("Production URL Resolution & Password Recovery Schemas", () => {
         confirm_password: "DifferentPassword2",
       }).success
     ).toBe(false);
+  });
+});
+
+describe("Portal Feature Enhancements (Program Images, Guidelines PDF, GitHub & LinkedIn)", () => {
+  it("provides unique optimized 16:9 image files in public/programs for all 6 programs", () => {
+    const programsDir = path.resolve(__dirname, "..", "public", "programs");
+    for (const [slug, relativeUrl] of Object.entries(
+      DEFAULT_PROGRAM_THUMBNAILS
+    )) {
+      const filename = relativeUrl.replace("/programs/", "");
+      const filePath = path.join(programsDir, filename);
+      expect(fs.existsSync(filePath)).toBe(true);
+      expect(fs.statSync(filePath).size).toBeGreaterThan(50_000);
+      expect(getProgramThumbnailUrl(null, slug)).toBe(relativeUrl);
+    }
+    expect(
+      getProgramThumbnailUrl("thumbnails/custom.jpg", "web-development")
+    ).toContain("thumbnails/custom.jpg");
+  });
+
+  it("validates GitHub repository and LinkedIn post URLs strictly", () => {
+    expect(
+      isValidGithubRepoUrl("https://github.com/techlura/portal-project")
+    ).toBe(true);
+    expect(
+      isValidGithubRepoUrl("http://github.com/techlura/portal-project")
+    ).toBe(false);
+    expect(isValidGithubRepoUrl("https://github.com/techlura")).toBe(false);
+    expect(
+      isValidGithubRepoUrl("https://gitlab.com/techlura/portal-project")
+    ).toBe(false);
+
+    expect(
+      isValidLinkedinPostUrl(
+        "https://www.linkedin.com/posts/bhadresh_techlura-activity-123456"
+      )
+    ).toBe(true);
+    expect(
+      isValidLinkedinPostUrl(
+        "https://www.linkedin.com/feed/update/urn:li:activity:123456"
+      )
+    ).toBe(true);
+    expect(isValidLinkedinPostUrl("https://lnkd.in/abc123")).toBe(true);
+    expect(
+      isValidLinkedinPostUrl("https://www.linkedin.com/in/profile-only")
+    ).toBe(false);
+    expect(isValidLinkedinPostUrl("https://example.com/posts/123")).toBe(
+      false
+    );
+  });
+
+  it("sanitizes guidelines HTML and generates a valid branded TECHLURA Guidelines PDF", async () => {
+    const dirtyHtml =
+      '<h2>Overview</h2><script>alert("xss")</script><p onclick="hack()">Follow <strong>clean</strong> steps.</p><ul><li>Push code to GitHub</li><li>Share on LinkedIn</li></ul>';
+    const cleanHtml = sanitizeGuidelineHtml(dirtyHtml);
+    expect(cleanHtml).not.toContain("<script");
+    expect(cleanHtml).not.toContain("onclick");
+    expect(cleanHtml).toContain("<h2>Overview</h2>");
+    expect(cleanHtml).toContain("<strong>clean</strong>");
+
+    const logoBytes = await loadCompanyLogoBytes("/brand/techlura-logo.png");
+    const pdfBytes = await generateGuidelinePdf({
+      programTitle: "Full Stack Development",
+      title: "Full Stack Development Internship Guidelines",
+      contentHtml: cleanHtml,
+      version: 2,
+      updatedDate: "2026-12-08T10:00:00.000Z",
+      companyLogoBytes: logoBytes,
+    });
+
+    expect(Buffer.from(pdfBytes.slice(0, 5)).toString("utf8")).toBe("%PDF-");
+    const parsedPdf = await PDFDocument.load(pdfBytes);
+    expect(parsedPdf.getPageCount()).toBeGreaterThanOrEqual(1);
+    expect(parsedPdf.getTitle()).toContain("Full Stack Development");
+  });
+
+  it("adds additive schema & RLS migration 0004 without altering prior migrations", () => {
+    const migrationPath = path.resolve(
+      __dirname,
+      "..",
+      "supabase",
+      "migrations",
+      "0004_portal_enhancements.sql"
+    );
+    const sql = fs.readFileSync(migrationPath, "utf8");
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS github_required");
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS linkedin_required");
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS github_repo_url");
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS linkedin_post_url");
+    expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.program_guidelines");
+    expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
   });
 });

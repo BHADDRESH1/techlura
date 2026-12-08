@@ -10,6 +10,7 @@ import type {
   Enrollment,
   InternshipProgram,
   Profile,
+  ProgramGuideline,
   Submission,
   Task,
   WebsiteContent,
@@ -32,6 +33,7 @@ export default async function AdminDashboardPage() {
   let programs: InternshipProgram[] = [];
   let enrollments: Enrollment[] = [];
   let tasks: Task[] = [];
+  let guidelines: ProgramGuideline[] = [];
   let submissions: Submission[] = [];
   let certificates: Certificate[] = [];
   let contentList: WebsiteContent[] = [];
@@ -44,6 +46,7 @@ export default async function AdminDashboardPage() {
       programsRes,
       enrollmentsRes,
       tasksRes,
+      guidelinesRes,
       submissionsRes,
       certsRes,
       contentRes,
@@ -70,9 +73,13 @@ export default async function AdminDashboardPage() {
         .select("*")
         .order("created_at", { ascending: true }),
       adminClient
+        .from("program_guidelines")
+        .select("*")
+        .order("updated_at", { ascending: false }),
+      adminClient
         .from("submissions")
         .select(
-          "*, intern:profiles!submissions_intern_id_fkey(*), task:tasks(*)"
+          "*, intern:profiles!submissions_intern_id_fkey(*), task:tasks(*, program:internship_programs(id, title)), enrollment:enrollments(id, duration_snapshot, status, program_id)"
         )
         .order("submitted_at", { ascending: false }),
       adminClient
@@ -113,6 +120,7 @@ export default async function AdminDashboardPage() {
     }));
     enrollments = (enrollmentsRes.data as Enrollment[]) ?? [];
     tasks = (tasksRes.data as Task[]) ?? [];
+    guidelines = (guidelinesRes.data as ProgramGuideline[]) ?? [];
     submissions = (submissionsRes.data as Submission[]) ?? [];
     certificates = (certsRes.data as Certificate[]) ?? [];
     contentList = (contentRes.data as WebsiteContent[]) ?? [];
@@ -127,6 +135,7 @@ export default async function AdminDashboardPage() {
       programs={programs}
       enrollments={enrollments}
       tasks={tasks}
+      guidelines={guidelines}
       submissions={submissions}
       certificates={certificates}
       settings={settings}

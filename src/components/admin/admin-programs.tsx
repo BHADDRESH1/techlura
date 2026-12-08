@@ -56,6 +56,8 @@ export function AdminPrograms({
   const [description, setDescription] = useState("");
   const [skillsText, setSkillsText] = useState("");
   const [isPublished, setIsPublished] = useState(true);
+  const [githubRequired, setGithubRequired] = useState(false);
+  const [linkedinRequired, setLinkedinRequired] = useState(false);
   const [durations, setDurations] = useState<DurationDraft[]>([]);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [clearThumbnail, setClearThumbnail] = useState(false);
@@ -66,10 +68,29 @@ export function AdminPrograms({
     text: string;
   } | null>(null);
 
-  const resolveThumbUrl = (path: string | null | undefined) => {
-    if (!path || !publicBaseUrl) return null;
-    if (path.startsWith("http://") || path.startsWith("https://")) return path;
-    return `${publicBaseUrl}/storage/v1/object/public/public-assets/${path.replace(/^\/+/, "")}`;
+  const DEFAULT_THUMB_BY_SLUG: Record<string, string> = {
+    "web-development": "/programs/web-development.jpg",
+    "full-stack-development": "/programs/full-stack-development.jpg",
+    "python-development": "/programs/python-development.jpg",
+    "ai-machine-learning": "/programs/ai-machine-learning.jpg",
+    "ui-ux-design": "/programs/ui-ux-design.jpg",
+    "data-science": "/programs/data-science.jpg",
+  };
+
+  const resolveThumbUrl = (path: string | null | undefined, slug?: string) => {
+    if (path) {
+      if (
+        path.startsWith("http://") ||
+        path.startsWith("https://") ||
+        path.startsWith("/")
+      ) {
+        return path;
+      }
+      if (publicBaseUrl) {
+        return `${publicBaseUrl}/storage/v1/object/public/public-assets/${path.replace(/^\/+/, "")}`;
+      }
+    }
+    return (slug && DEFAULT_THUMB_BY_SLUG[slug]) || "/programs/web-development.jpg";
   };
 
   const openCreate = () => {
@@ -80,6 +101,8 @@ export function AdminPrograms({
     setDescription("");
     setSkillsText("HTML5, CSS3, JavaScript");
     setIsPublished(true);
+    setGithubRequired(false);
+    setLinkedinRequired(false);
     setThumbnailFile(null);
     setClearThumbnail(false);
     setDurations([
@@ -97,6 +120,8 @@ export function AdminPrograms({
     setDescription(prog.description);
     setSkillsText(prog.skills.join(", "));
     setIsPublished(prog.is_published);
+    setGithubRequired(Boolean(prog.github_required));
+    setLinkedinRequired(Boolean(prog.linkedin_required));
     setThumbnailFile(null);
     setClearThumbnail(false);
     setDurations(
@@ -147,6 +172,8 @@ export function AdminPrograms({
           .map((s) => s.trim())
           .filter(Boolean),
         is_published: isPublished,
+        github_required: githubRequired,
+        linkedin_required: linkedinRequired,
         clear_thumbnail: clearThumbnail,
         durations: durations.map((d, index) => ({
           ...d,
@@ -239,7 +266,7 @@ export function AdminPrograms({
   };
 
   const modalOpen = Boolean(editing || creating);
-  const editingThumbUrl = resolveThumbUrl(editing?.thumbnail_path);
+  const editingThumbUrl = resolveThumbUrl(editing?.thumbnail_path, editing?.slug);
 
   return (
     <div className="space-y-6">
@@ -249,8 +276,8 @@ export function AdminPrograms({
             Internship Programs
           </h2>
           <p className="text-sm text-slate-600">
-            Create, edit, publish/unpublish, and delete programs, update fees
-            and durations, and upload program thumbnails.
+            Create, edit, publish/unpublish, configure GitHub/LinkedIn submission
+            settings, update fees and durations, and replace program images.
           </p>
         </div>
         <Button variant="primary" onClick={openCreate}>
@@ -267,7 +294,7 @@ export function AdminPrograms({
 
       <div className="grid gap-5 md:grid-cols-2">
         {programs.map((prog) => {
-          const thumbUrl = resolveThumbUrl(prog.thumbnail_path);
+          const thumbUrl = resolveThumbUrl(prog.thumbnail_path, prog.slug);
           return (
             <Card key={prog.id} className="overflow-hidden">
               {thumbUrl && (
@@ -275,7 +302,7 @@ export function AdminPrograms({
                 <img
                   src={thumbUrl}
                   alt={prog.title}
-                  className="h-32 w-full object-cover border-b border-sky-100"
+                  className="aspect-video w-full object-cover border-b border-sky-100"
                 />
               )}
               <CardHeader>
@@ -425,15 +452,35 @@ export function AdminPrograms({
                   </div>
                 )}
               </div>
-              <label className="flex items-center gap-2 text-sm font-medium text-[#0B2545] pt-6 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isPublished}
-                  onChange={(e) => setIsPublished(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300"
-                />
-                Published on public website
-              </label>
+              <div className="space-y-2.5 pt-2">
+                <label className="flex items-center gap-2 text-sm font-medium text-[#0B2545] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isPublished}
+                    onChange={(e) => setIsPublished(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300"
+                  />
+                  Published on public website
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={githubRequired}
+                    onChange={(e) => setGithubRequired(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300"
+                  />
+                  Require GitHub Repository URL in intern submissions
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={linkedinRequired}
+                    onChange={(e) => setLinkedinRequired(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300"
+                  />
+                  Require LinkedIn Post URL in intern submissions
+                </label>
+              </div>
             </div>
 
             <div className="space-y-2 border-t border-sky-100 pt-3">

@@ -9,6 +9,7 @@ import { getCurrentSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   getCompanySettings,
+  getProgramThumbnailUrl,
   getPublicAssetUrl,
   getPublishedPrograms,
 } from "@/lib/data/public";
@@ -46,7 +47,7 @@ export default async function InternshipsPage({
 
   const thumbnailUrls: Record<string, string | null> = {};
   for (const p of programs) {
-    thumbnailUrls[p.id] = getPublicAssetUrl(p.thumbnail_path);
+    thumbnailUrls[p.id] = getProgramThumbnailUrl(p.thumbnail_path, p.slug);
   }
 
   return (

@@ -11,10 +11,12 @@ import {
   Download,
   ExternalLink,
   FileText,
+  GitBranch,
   GraduationCap,
   Loader2,
   Lock,
   LogOut,
+  Share2,
   Upload,
   User,
   AlertTriangle,
@@ -23,9 +25,14 @@ import type {
   Certificate,
   Enrollment,
   Profile,
+  ProgramGuideline,
   Submission,
   Task,
 } from "@/lib/types/database";
+import {
+  isValidGithubRepoUrl,
+  isValidLinkedinPostUrl,
+} from "@/lib/validation/schemas";
 import { formatDate, formatINR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,6 +56,7 @@ interface InternDashboardClientProps {
   profile: Profile;
   enrollments: Enrollment[];
   tasks: Task[];
+  guidelines: ProgramGuideline[];
   submissions: Submission[];
   certificates: Certificate[];
   logoUrl: string | null;
@@ -56,6 +64,7 @@ interface InternDashboardClientProps {
   upiId: string | null;
   upiInstructions: string | null;
   googleFormUrl: string | null;
+  companyLinkedinUrl?: string | null;
   allowedExtensions: string[];
   maxSubmissionMb: number;
 }
@@ -89,6 +98,7 @@ export function InternDashboardClient({
   profile: initialProfile,
   enrollments,
   tasks,
+  guidelines,
   submissions,
   certificates,
   logoUrl,
@@ -96,6 +106,7 @@ export function InternDashboardClient({
   upiId,
   upiInstructions,
   googleFormUrl,
+  companyLinkedinUrl,
   allowedExtensions,
   maxSubmissionMb,
 }: InternDashboardClientProps) {
@@ -117,6 +128,8 @@ export function InternDashboardClient({
 
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [uploadNotes, setUploadNotes] = useState<Record<string, string>>({});
+  const [githubUrls, setGithubUrls] = useState<Record<string, string>>({});
+  const [linkedinUrls, setLinkedinUrls] = useState<Record<string, string>>({});
   const [uploadFiles, setUploadFiles] = useState<Record<string, File | null>>(
     {}
   );
@@ -188,6 +201,53 @@ export function InternDashboardClient({
       return;
     }
 
+    const enrollment = approvedEnrollments.find((e) => e.id === enrollmentId);
+    const existingSub = submissions.find(
+      (s) => s.enrollment_id === enrollmentId && s.task_id === taskId
+    );
+    const githubUrl = (
+      githubUrls[key] ??
+      existingSub?.github_repo_url ??
+      ""
+    ).trim();
+    const linkedinUrl = (
+      linkedinUrls[key] ??
+      existingSub?.linkedin_post_url ??
+      ""
+    ).trim();
+
+    if (enrollment?.program?.github_required && !githubUrl) {
+      setUploadFeedback({
+        type: "error",
+        text: "GitHub Repository URL is required for this internship program.",
+      });
+      return;
+    }
+
+    if (githubUrl && !isValidGithubRepoUrl(githubUrl)) {
+      setUploadFeedback({
+        type: "error",
+        text: "Enter a valid GitHub repository URL starting with https://github.com/<owner>/<repository>.",
+      });
+      return;
+    }
+
+    if (enrollment?.program?.linkedin_required && !linkedinUrl) {
+      setUploadFeedback({
+        type: "error",
+        text: "LinkedIn Post URL is required for this internship program.",
+      });
+      return;
+    }
+
+    if (linkedinUrl && !isValidLinkedinPostUrl(linkedinUrl)) {
+      setUploadFeedback({
+        type: "error",
+        text: "Enter a valid LinkedIn post URL (e.g., https://www.linkedin.com/posts/... or https://www.linkedin.com/feed/update/...).",
+      });
+      return;
+    }
+
     setUploadingKey(key);
     setUploadFeedback(null);
 
@@ -196,6 +256,8 @@ export function InternDashboardClient({
       formData.append("enrollment_id", enrollmentId);
       formData.append("task_id", taskId);
       formData.append("intern_notes", uploadNotes[key] || "");
+      formData.append("github_repo_url", githubUrl);
+      formData.append("linkedin_post_url", linkedinUrl);
       formData.append("file", file);
 
       const res = await fetch("/api/intern/submissions", {
@@ -465,54 +527,112 @@ export function InternDashboardClient({
                         Duration: {enr.duration_snapshot}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="p-6 space-y-4">
-                      {programTasks.length === 0 ? (
-                        <p className="text-sm text-slate-600">
-                          No active task has been published for this program yet.
-                        </p>
-                      ) : (
-                        programTasks.map((task) => (
-                          <div
-                            key={task.id}
-                            className="rounded-xl border border-sky-100 bg-sky-50/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                          >
-                            <div className="space-y-1.5">
-                              <h3 className="font-bold text-[#0B2545]">
-                                {task.title}
-                              </h3>
-                              <p className="text-sm text-slate-600">
-                                {task.description}
-                              </p>
-                              {task.deadline && (
-                                <p className="text-xs font-medium text-sky-800 flex items-center gap-1">
-                                  <Clock className="h-3.5 w-3.5" />
-                                  Submission Deadline:{" "}
-                                  {formatDate(task.deadline)}
+                    <CardContent className="p-6 space-y-5">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#1D4ED8]">
+                          <FileText className="h-3.5 w-3.5" />
+                          Project Task PDF
+                        </div>
+                        {programTasks.length === 0 ? (
+                          <p className="text-sm text-slate-600">
+                            No active task has been published for this program yet.
+                          </p>
+                        ) : (
+                          programTasks.map((task) => (
+                            <div
+                              key={task.id}
+                              className="rounded-xl border border-sky-100 bg-sky-50/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                            >
+                              <div className="space-y-1.5">
+                                <h3 className="font-bold text-[#0B2545]">
+                                  {task.title}
+                                </h3>
+                                <p className="text-sm text-slate-600">
+                                  {task.description}
                                 </p>
-                              )}
-                            </div>
+                                {task.deadline && (
+                                  <p className="text-xs font-medium text-sky-800 flex items-center gap-1">
+                                    <Clock className="h-3.5 w-3.5" />
+                                    Submission Deadline:{" "}
+                                    {formatDate(task.deadline)}
+                                  </p>
+                                )}
+                              </div>
 
-                            <div className="shrink-0">
-                              {task.pdf_path ? (
-                                <Button asChild variant="primary">
-                                  <a
-                                    href={`/api/intern/tasks/${task.id}/download`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    <Download className="h-4 w-4" />
-                                    Download Task PDF
-                                  </a>
-                                </Button>
-                              ) : (
-                                <Badge variant="warning">
-                                  Task PDF Pending Upload
-                                </Badge>
-                              )}
+                              <div className="shrink-0">
+                                {task.pdf_path ? (
+                                  <Button asChild variant="primary">
+                                    <a
+                                      href={`/api/intern/tasks/${task.id}/download`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <Download className="h-4 w-4" />
+                                      Download Task PDF
+                                    </a>
+                                  </Button>
+                                ) : (
+                                  <Badge variant="warning">
+                                    Task PDF Pending Upload
+                                  </Badge>
+                                )}
+                              </div>
                             </div>
+                          ))
+                        )}
+                      </div>
+
+                      {(() => {
+                        const guideline = guidelines.find(
+                          (g) =>
+                            g.program_id === enr.program_id && g.is_published
+                        );
+                        return (
+                          <div className="space-y-3 border-t border-sky-100 pt-5">
+                            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#0B2545]">
+                              <BookOpen className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                              Internship Guidelines PDF
+                            </div>
+                            {guideline && guideline.pdf_path ? (
+                              <div className="rounded-xl border border-blue-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                                <div className="space-y-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <h3 className="font-bold text-[#0B2545]">
+                                      {guideline.title}
+                                    </h3>
+                                    <Badge variant="sky">
+                                      v{guideline.version}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-sm text-slate-600">
+                                    Read the official internship workflow,
+                                    evaluation criteria, GitHub repository
+                                    standards, and submission rules.
+                                  </p>
+                                </div>
+                                <div className="shrink-0">
+                                  <Button asChild variant="outline">
+                                    <a
+                                      href={`/api/intern/guidelines/${enr.program_id}/download`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <Download className="h-4 w-4" />
+                                      Download Guidelines PDF
+                                    </a>
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                                Internship guidelines have not been published
+                                for this program yet. Check back soon or follow
+                                the Task PDF instructions above.
+                              </div>
+                            )}
                           </div>
-                        ))
-                      )}
+                        );
+                      })()}
                     </CardContent>
                   </Card>
                 );
@@ -588,6 +708,34 @@ export function InternDashboardClient({
                             <p className="text-xs text-slate-500">
                               Submitted on {formatDate(sub.submitted_at)}
                             </p>
+                            {(sub.github_repo_url || sub.linkedin_post_url) && (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {sub.github_repo_url && (
+                                  <a
+                                    href={sub.github_repo_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0B2545] hover:border-blue-300 hover:text-[#1D4ED8]"
+                                  >
+                                    <GitBranch className="h-3.5 w-3.5" />
+                                    View GitHub Repository
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                )}
+                                {sub.linkedin_post_url && (
+                                  <a
+                                    href={sub.linkedin_post_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0A66C2] hover:border-blue-300"
+                                  >
+                                    <Share2 className="h-3.5 w-3.5" />
+                                    View LinkedIn Post
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                )}
+                              </div>
+                            )}
                             {sub.admin_feedback && (
                               <Alert
                                 variant={
@@ -645,8 +793,91 @@ export function InternDashboardClient({
                             </div>
 
                             <div className="space-y-1.5">
+                              <Label htmlFor={`github-${key}`}>
+                                GitHub Repository URL{" "}
+                                {enr.program?.github_required
+                                  ? "*"
+                                  : "(Optional)"}
+                              </Label>
+                              <Input
+                                id={`github-${key}`}
+                                type="url"
+                                placeholder="https://github.com/username/project-repository"
+                                value={
+                                  githubUrls[key] ?? sub?.github_repo_url ?? ""
+                                }
+                                onChange={(e) =>
+                                  setGithubUrls((prev) => ({
+                                    ...prev,
+                                    [key]: e.target.value,
+                                  }))
+                                }
+                              />
+                              <p className="text-xs text-slate-500">
+                                Provide the public GitHub repository URL for
+                                your completed project source code.
+                              </p>
+                            </div>
+
+                            <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-4 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 text-xs font-bold text-[#0B2545]">
+                                  <Share2 className="h-4 w-4 text-[#0A66C2]" />
+                                  Share Your Project on LinkedIn
+                                </div>
+                                {companyLinkedinUrl && (
+                                  <a
+                                    href={companyLinkedinUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                                  >
+                                    TECHLURA LinkedIn Page
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-600 leading-relaxed">
+                                Publish a short LinkedIn post highlighting your{" "}
+                                <span className="font-semibold text-[#0B2545]">
+                                  {enr.program?.title}
+                                </span>{" "}
+                                project, key learnings, and repository demo, and
+                                tag{" "}
+                                <span className="font-semibold text-[#0B2545]">
+                                  @TECHLURA
+                                </span>
+                                . Paste the published post link below.
+                              </p>
+                              <div className="space-y-1.5 pt-1">
+                                <Label htmlFor={`linkedin-${key}`}>
+                                  LinkedIn Post URL{" "}
+                                  {enr.program?.linkedin_required
+                                    ? "*"
+                                    : "(Optional)"}
+                                </Label>
+                                <Input
+                                  id={`linkedin-${key}`}
+                                  type="url"
+                                  placeholder="https://www.linkedin.com/posts/..."
+                                  value={
+                                    linkedinUrls[key] ??
+                                    sub?.linkedin_post_url ??
+                                    ""
+                                  }
+                                  onChange={(e) =>
+                                    setLinkedinUrls((prev) => ({
+                                      ...prev,
+                                      [key]: e.target.value,
+                                    }))
+                                  }
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
                               <Label htmlFor={`notes-${key}`}>
-                                Submission Notes / Repository Link (Optional)
+                                Submission Notes (Optional)
                               </Label>
                               <Textarea
                                 id={`notes-${key}`}

@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Download,
+  ExternalLink,
   FileCheck2,
+  GitBranch,
   Loader2,
   RotateCcw,
+  Share2,
   XCircle,
 } from "lucide-react";
 import type { Submission } from "@/lib/types/database";
@@ -140,7 +143,14 @@ export function AdminSubmissions({
                       </Badge>
                     </div>
                     <p className="text-xs text-slate-500">
-                      {sub.intern?.email} &bull; Task:{" "}
+                      {sub.intern?.email} &bull;{" "}
+                      <span className="font-semibold text-sky-800">
+                        {sub.task?.program?.title || "Program"}
+                        {sub.enrollment?.duration_snapshot
+                          ? ` (${sub.enrollment.duration_snapshot})`
+                          : ""}
+                      </span>{" "}
+                      &bull; Task:{" "}
                       <span className="font-semibold text-slate-700">
                         {sub.task?.title || "Task"}
                       </span>
@@ -150,6 +160,36 @@ export function AdminSubmissions({
                       {(sub.file_size / (1024 * 1024)).toFixed(2)} MB) &bull;
                       Submitted {formatDate(sub.submitted_at)}
                     </p>
+                    {(sub.github_repo_url || sub.linkedin_post_url) && (
+                      <div className="pt-1 flex flex-wrap gap-2">
+                        {sub.github_repo_url && (
+                          <Button asChild size="sm" variant="outline">
+                            <a
+                              href={sub.github_repo_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <GitBranch className="h-3.5 w-3.5 text-[#0B2545]" />
+                              Open GitHub Repo
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </Button>
+                        )}
+                        {sub.linkedin_post_url && (
+                          <Button asChild size="sm" variant="outline">
+                            <a
+                              href={sub.linkedin_post_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Share2 className="h-3.5 w-3.5 text-sky-700" />
+                              Open LinkedIn Post
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </Button>
+                        )}
+                      </div>
+                    )}
                     {sub.intern_notes && (
                       <p className="mt-1 text-xs text-slate-700 rounded bg-sky-50/70 p-2 border border-sky-100">
                         Intern Notes: {sub.intern_notes}

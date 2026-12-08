@@ -88,6 +88,7 @@ export function ProgramsCatalog({
   });
 
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [createdEnrollment, setCreatedEnrollment] = useState<{
     programTitle: string;
@@ -202,15 +203,21 @@ export function ProgramsCatalog({
                 }`}
               >
                 <div>
-                  {/* Thumbnail */}
-                  <div className="relative h-44 w-full bg-gradient-to-br from-[#0B2545] via-[#13315C] to-sky-700 overflow-hidden">
-                    {thumb ? (
+                  {/* Program Image */}
+                  <div className="relative aspect-video w-full bg-gradient-to-br from-[#0B2545] via-[#13315C] to-sky-700 overflow-hidden">
+                    {thumb && !failedImages[program.id] ? (
                       <Image
                         src={thumb}
                         alt={program.title}
                         fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="object-cover"
+                        onError={() =>
+                          setFailedImages((prev) => ({
+                            ...prev,
+                            [program.id]: true,
+                          }))
+                        }
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col justify-between p-5 text-white">

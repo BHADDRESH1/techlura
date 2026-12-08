@@ -17,6 +17,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  ScrollText,
   Settings,
   ShieldCheck,
   Users,
@@ -30,6 +31,7 @@ import type {
   Enrollment,
   InternshipProgram,
   Profile,
+  ProgramGuideline,
   Submission,
   Task,
   WebsiteContent,
@@ -65,6 +67,13 @@ const AdminEnrollments = dynamic(
 );
 const AdminTasks = dynamic(
   () => import("@/components/admin/admin-tasks").then((mod) => mod.AdminTasks),
+  { loading: SectionSkeleton }
+);
+const AdminGuidelines = dynamic(
+  () =>
+    import("@/components/admin/admin-guidelines").then(
+      (mod) => mod.AdminGuidelines
+    ),
   { loading: SectionSkeleton }
 );
 const AdminSubmissions = dynamic(
@@ -120,6 +129,7 @@ interface AdminShellProps {
   programs: InternshipProgram[];
   enrollments: Enrollment[];
   tasks: Task[];
+  guidelines: ProgramGuideline[];
   submissions: Submission[];
   certificates: Certificate[];
   settings: CompanySettings;
@@ -136,6 +146,7 @@ const navItems = [
   { id: "programs", label: "Internship Programs", icon: BookOpen },
   { id: "enrollments", label: "Enrollment & Payment Verification", icon: ClipboardCheck },
   { id: "tasks", label: "Task PDF Management", icon: FileText },
+  { id: "guidelines", label: "Guidelines Management", icon: ScrollText },
   { id: "submissions", label: "Submission Reviews", icon: FileCheck2 },
   { id: "certificates", label: "Certificate Management", icon: Award },
   { id: "assets", label: "Company Assets", icon: Building2 },
@@ -151,6 +162,7 @@ export function AdminShell({
   programs,
   enrollments,
   tasks,
+  guidelines,
   submissions,
   certificates,
   settings,
@@ -323,6 +335,9 @@ export function AdminShell({
             )}
             {activeSection === "tasks" && (
               <AdminTasks tasks={tasks} programs={programs} />
+            )}
+            {activeSection === "guidelines" && (
+              <AdminGuidelines programs={programs} guidelines={guidelines} />
             )}
             {activeSection === "submissions" && (
               <AdminSubmissions submissions={submissions} />

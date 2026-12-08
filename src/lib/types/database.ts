@@ -45,10 +45,26 @@ export interface InternshipProgram {
   domain: string;
   skills: string[];
   thumbnail_path: string | null;
+  github_required: boolean;
+  linkedin_required: boolean;
   is_published: boolean;
   created_at: string;
   updated_at: string;
   durations?: ProgramDuration[];
+}
+
+export interface ProgramGuideline {
+  id: string;
+  program_id: string;
+  title: string;
+  content_html: string;
+  pdf_path: string | null;
+  version: number;
+  is_published: boolean;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  program?: InternshipProgram;
 }
 
 export interface Enrollment {
@@ -90,6 +106,8 @@ export interface Submission {
   file_name: string;
   file_size: number;
   intern_notes: string | null;
+  github_repo_url: string | null;
+  linkedin_post_url: string | null;
   status: SubmissionStatus;
   admin_feedback: string | null;
   reviewed_at: string | null;

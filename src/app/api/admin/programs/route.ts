@@ -88,6 +88,8 @@ export async function POST(req: Request) {
         domain: parsed.data.domain,
         description: parsed.data.description,
         skills: parsed.data.skills,
+        github_required: parsed.data.github_required,
+        linkedin_required: parsed.data.linkedin_required,
         is_published: parsed.data.is_published,
       };
       if (thumbnailPath) {
@@ -113,6 +115,8 @@ export async function POST(req: Request) {
           domain: parsed.data.domain,
           description: parsed.data.description,
           skills: parsed.data.skills,
+          github_required: parsed.data.github_required,
+          linkedin_required: parsed.data.linkedin_required,
           is_published: parsed.data.is_published,
           thumbnail_path: thumbnailPath ?? null,
         })

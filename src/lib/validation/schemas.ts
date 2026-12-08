@@ -125,6 +125,8 @@ export const programInputSchema = z.object({
   domain: z.string().trim().min(2).max(120),
   description: z.string().trim().min(10).max(2000),
   skills: z.array(z.string().trim().min(1)).min(1, "Add at least one skill."),
+  github_required: z.boolean().default(false),
+  linkedin_required: z.boolean().default(false),
   is_published: z.boolean(),
   durations: z
     .array(
@@ -204,6 +206,59 @@ export const companySettingsUpdateSchema = z.object({
     .min(1),
   max_submission_size_mb: z.number().int().min(1).max(100),
 });
+
+export const guidelineInputSchema = z.object({
+  program_id: z.string().uuid("Select a valid internship program."),
+  title: z
+    .string()
+    .trim()
+    .min(3, "Guideline title must be at least 3 characters.")
+    .max(200),
+  content_html: z.string().max(50000).default(""),
+  is_published: z.boolean().default(false),
+});
+
+export function isValidGithubRepoUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== "github.com" && host !== "www.github.com") return false;
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    if (parts.length < 2) return false;
+    const [owner, repo] = parts;
+    return /^[A-Za-z0-9-]+$/.test(owner) && /^[A-Za-z0-9._-]+$/.test(repo);
+  } catch {
+    return false;
+  }
+}
+
+export function isValidLinkedinPostUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    const path = parsed.pathname.toLowerCase();
+    if (host === "lnkd.in") {
+      return path.split("/").filter(Boolean).length >= 1;
+    }
+    if (host !== "linkedin.com" && host !== "www.linkedin.com") {
+      return false;
+    }
+    return (
+      path.startsWith("/posts/") ||
+      path.startsWith("/feed/update/") ||
+      path.startsWith("/pulse/") ||
+      path.startsWith("/embed/feed/update/")
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function sanitizeFilename(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);

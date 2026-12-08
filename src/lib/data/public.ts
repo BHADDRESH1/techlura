@@ -15,6 +15,27 @@ import type {
 
 const STATIC_TIMESTAMP = "2026-01-01T00:00:00.000Z";
 
+export const DEFAULT_PROGRAM_THUMBNAILS: Record<string, string> = {
+  "web-development": "/programs/web-development.jpg",
+  "full-stack-development": "/programs/full-stack-development.jpg",
+  "python-development": "/programs/python-development.jpg",
+  "ai-machine-learning": "/programs/ai-machine-learning.jpg",
+  "ui-ux-design": "/programs/ui-ux-design.jpg",
+  "data-science": "/programs/data-science.jpg",
+};
+
+export function getProgramThumbnailUrl(
+  thumbnailPath: string | null | undefined,
+  slug?: string | null
+): string {
+  const explicit = getPublicAssetUrl(thumbnailPath);
+  if (explicit) return explicit;
+  if (slug && DEFAULT_PROGRAM_THUMBNAILS[slug]) {
+    return DEFAULT_PROGRAM_THUMBNAILS[slug];
+  }
+  return "/programs/web-development.jpg";
+}
+
 export function getPublicAssetUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (
@@ -65,7 +86,9 @@ const FALLBACK_PROGRAMS: InternshipProgram[] = INITIAL_INTERNSHIP_PROGRAMS.map(
     description: prog.description,
     domain: prog.domain,
     skills: [...prog.skills],
-    thumbnail_path: null,
+    thumbnail_path: DEFAULT_PROGRAM_THUMBNAILS[prog.slug] ?? null,
+    github_required: false,
+    linkedin_required: false,
     is_published: true,
     created_at: STATIC_TIMESTAMP,
     updated_at: STATIC_TIMESTAMP,
